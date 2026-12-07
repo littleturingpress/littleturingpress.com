@@ -236,7 +236,38 @@ p { margin:0 0 .8em; }
 {
 const $=id=>document.getElementById(id);
 const store={get(k,d){try{const v=localStorage.getItem('cb-times-'+k);return v?JSON.parse(v):d}catch(e){return d}},set(k,v){try{localStorage.setItem('cb-times-'+k,JSON.stringify(v))}catch(e){}}};
-const MSGS=['YOU ARE A CODEBREAKER','NUMBERS ARE YOUR SUPERPOWER','BIT SAYS GREAT JOB','KEEP CRACKING CODES','MATHS IS A SECRET KEY'];
+// Secret messages: a hand-written list plus combinations, a few hundred in total.
+// A shuffled "bag" in localStorage gives each message once before any repeats.
+const MSGS=(()=>{
+  const fixed=['YOU ARE A CODEBREAKER','NUMBERS ARE YOUR SUPERPOWER','BIT SAYS GREAT JOB','KEEP CRACKING CODES','MATHS IS A SECRET KEY',
+  'LEO AND POPPY ARE PROUD','BIT DID A HAPPY DANCE','YOUR BRAIN IS ON FIRE','TEN OUT OF TEN DETECTIVE','THE VAULT IS OPEN',
+  'CASE CLOSED BY YOU','BEEP BOOP YOU ROCK','PRACTICE MAKES PERFECT','SMALL STEPS BIG WINS','EVERY ANSWER IS A CLUE',
+  'YOU FOUND THE HIDDEN KEY','ROBOTS LOVE TIMES TABLES','THE GLITCH IS FIXED','SECRET AGENT OF MATHS','YOUR CODE NAME IS GENIUS',
+  'NUMBERS NEVER LIE','CRACK ONE MORE CODE','BIT GIVES YOU A HIGH FIVE','MISSION COMPLETE','THE TREASURE IS YOURS',
+  'NOTHING STOPS A DETECTIVE','POPPY SAYS WELL DONE','LEO SAYS YOU ARE FAST','ALAN TURING WOULD SMILE','THINK LIKE A COMPUTER',
+  'BINARY IS JUST ONES AND ZEROS','EIGHT TIMES EIGHT IS SIXTY FOUR','NINE TIMES NINE IS EIGHTY ONE','SEVEN TIMES SIX IS FORTY TWO','FIVE TIMES FIVE IS TWENTY FIVE',
+  'MISTAKES HELP YOU LEARN','TRY AGAIN AND WIN','YOU ARE GETTING STRONGER','THE CLUE WAS IN THE NUMBERS','YOUR PENCIL IS A MAGIC WAND',
+  'THE ROBOT IS ON YOUR TEAM','A NEW CODE AWAITS','KEEP CALM AND MULTIPLY','DOUBLE IT AND DOUBLE AGAIN','FAST FINGERS SHARP MIND',
+  'SPEED AND BRAINS WIN','YOU OUTSMARTED THE ROBOT','THE MUSEUM IS SAFE','THE SCIENCE FAIR IS SAVED','THE TOWER LIGHTS ARE ON'];
+  const out=new Set(fixed);
+  const verb=['THINK','CODE','SOLVE','COUNT','CRACK','WORK'],hero=['A ROBOT','A DETECTIVE','A ROCKET','A WIZARD','A SPY','A SCIENTIST','A NINJA','A CHAMPION'];
+  for(const v of verb)for(const h of hero)out.add(`YOU ${v} LIKE ${h}`);
+  const thing=['MATHS','COUNTING','PRACTICE','YOUR BRAIN','EVERY TABLE','THIS SCORE'],power=['SUPERPOWER','SECRET KEY','ROCKET FUEL','TREASURE MAP','MAGIC SPELL','LUCKY CHARM'];
+  for(const t of thing)for(const p of power)out.add(`${t} IS YOUR ${p}`);
+  const name=['BIT','LEO','POPPY','THE ROBOT'],cheer=['IS CHEERING FOR YOU','SAYS KEEP GOING','THINKS YOU ARE AMAZING','WANTS A REMATCH','IS IMPRESSED'];
+  for(const n of name)for(const c of cheer)out.add(`${n} ${c}`);
+  return [...out];
+})();
+function nextMsg(){
+  // Bag of shuffled indices; refilled (and reshuffled) only when used up or when the list changes.
+  let bag=store.get('bag',[]),ver=store.get('bagN',0),last=store.get('lastMsg',-1);
+  if(ver!==MSGS.length||!Array.isArray(bag)||!bag.length){
+    bag=shuffle(MSGS.map((_,i)=>i));
+    if(bag[bag.length-1]===last&&bag.length>1)[bag[0],bag[bag.length-1]]=[bag[bag.length-1],bag[0]];
+  }
+  const i=bag.pop();store.set('bag',bag);store.set('bagN',MSGS.length);store.set('lastMsg',i);
+  return MSGS[i]||MSGS[0];
+}
 
 let tables=new Set(store.get('tables',[2,3,4,5,10]));
 let len=store.get('len',20), maxB=store.get('maxB',20), mode='quiz';
@@ -262,7 +293,7 @@ function buildDeck(list){
 }
 
 function start(list){
-  msg=MSGS[Math.random()*MSGS.length|0];
+  msg=nextMsg();
   buildDeck(list);idx=0;score=0;streak=0;best=0;missed=[];typed='';done=false;locked=false;
   $('endWrap').innerHTML='';$('quizCtl').hidden=mode!=='quiz';$('cardCtl').hidden=mode!=='cards';
   clearInterval(timer);t0=Date.now();timer=setInterval(tick,500);tick();
