@@ -1,7 +1,7 @@
 // Offline support: keep the app files on the device. Bump VERSION on every release.
-const VERSION = "ltc-app-9";
-const FILES = ["./", "index.html", "app.css?v=3", "extras.js?v=1", "content.js?v=1", "app.js?v=7", "times.html", "manifest.webmanifest",
-  "icons/icon-192.png", "../assets/img/bit.webp", "../assets/img/cover.webp", "../assets/img/bit-drawer.webp", "../assets/img/case2.webp",
+const VERSION = "ltc-app-13";
+const FILES = ["./", "index.html", "app.css?v=3", "extras.js?v=1", "content.js?v=1", "app.js?v=8", "times.html", "times.css?v=1", "times-text.js?v=1", "times.js?v=1", "manifest.webmanifest",
+  "icons/icon-192.png", "../assets/img/bit.webp", "../assets/img/cover.webp", "../assets/img/bit-drawer.webp", "../assets/img/case2.webp", "../assets/img/town-map.webp", "../assets/img/bruno.webp", "../assets/img/lina.webp", "../assets/img/max.webp", "../assets/img/stella.webp", "../assets/img/leo.webp", "../assets/img/poppy.webp",
   "../assets/fonts/InterDisplay-Black.woff", "../assets/fonts/Inter-Regular.woff", "../assets/fonts/Inter-SemiBold.woff", "../assets/fonts/Inter-Bold.woff", "../assets/fonts/DejaVuSansMono-Bold.woff"];
 self.addEventListener("install", e => { e.waitUntil(caches.open(VERSION).then(c => c.addAll(FILES)).then(() => self.skipWaiting())); });
 self.addEventListener("activate", e => { e.waitUntil(caches.keys().then(ks => Promise.all(ks.filter(k => k !== VERSION).map(k => caches.delete(k)))).then(() => self.clients.claim())); });
