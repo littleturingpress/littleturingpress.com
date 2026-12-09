@@ -365,3 +365,8 @@ body.fresh .tabs, body.fresh #stats, body.fresh #vaultCard, body.fresh #weekCard
 .firstp { font-size:1.1rem; max-width:340px; margin:6px auto 16px; color:var(--text) !important; }
 .langpick { display:flex; flex-direction:column; gap:12px; max-width:300px; margin:14px auto 0; }
 .langpick .btn-big { width:100%; }
+/* option A: one path for kids, a gear for grown-ups */
+.hello-top { align-items:center; }
+.gear { margin-left:auto; font-size:1.35rem; width:44px; height:44px; border-radius:50%; border:2px solid var(--line); background:#fff; cursor:pointer; display:grid; place-items:center; padding:0; flex:none; }
+.gear:hover { border-color:var(--night); }
+#parents .setrow .seg button { white-space:nowrap; }

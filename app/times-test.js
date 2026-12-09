@@ -195,7 +195,7 @@
 
   // ---------- tabs: Mission · Practice · Parents ----------
   const TABS = ["mission", "practice", "parents"];
-  let TAB = TABS.includes(location.hash.slice(1)) ? location.hash.slice(1) : "mission";
+  let TAB = "mission"; // tabs were replaced by one mission page + ⚙️ panel
   function showTab(name, push) {
     if (!TABS.includes(name)) name = "mission";
     if (G && G.tab && ((G.tab !== name && name !== "parents") || (G.kind === "chase" && name !== "mission"))) { stopChase(); G = null; }
@@ -205,7 +205,7 @@
     if (push && location.hash.slice(1) !== name) history.replaceState(null, "", "#" + name);
     renderGame();
   }
-  window.addEventListener("hashchange", () => showTab(location.hash.slice(1)));
+
 
   // ---------- game state ----------
   let G = null, chaseTok = 0;
@@ -417,6 +417,7 @@
     return `<div class="start"><img src="${BIT}" width="96" height="96" alt="" style="margin:0 auto 8px">
       <h2>${esc(t("missionTitle"))}</h2><p>${esc(t("missionSub"))}</p>
       <button class="btn btn-big" id="missionBtn">${esc(d && d.m ? t("missionAgain") : t("missionBtn"))}</button><br>
+      <button class="btn btn-ghost" id="freeBtn" style="margin-top:12px">✏️ ${esc(t("freeTitle"))}</button><br>
       <span class="goal">${cv === null ? esc(t("allOpen")) : "🔐 " + esc(t("nowVault", cv))}</span>
       ${d && d.m ? `<p class="small" style="margin-top:8px">${esc(t("missionDone"))}</p>` : ""}</div>`;
   }
@@ -425,6 +426,7 @@
   }
   function bindStart() {
     const b = $("missionBtn"); if (b) b.onclick = startMission;
+    const fb = $("freeBtn"); if (fb) fb.onclick = openPractice;
     $("game").querySelectorAll("[data-pick]").forEach(x => x.onclick = () => { S.lang = x.dataset.pick; save(); renderAll(); });
   }
 
@@ -705,9 +707,10 @@
 
   // ---------- free practice ----------
   function renderFree() {
+    if (!$("freeCard")) return;
     const F = S.free;
     const seg = (id, items, cur, attr) => `<div class="seg" id="${id}">${items.map(([v, l]) => `<button data-${attr}="${v}" aria-pressed="${v === cur}">${esc(l)}</button>`).join("")}</div>`;
-    $("freeCard").innerHTML = `<div class="card-top"><h2 style="margin:0">${esc(t("freeTitle"))}</h2>${seg("fMode", [["quiz", t("quiz")], ["cards", t("cards")]], F.mode, "m")}</div>
+    $("freeCard").innerHTML = `<div class="card-top">${seg("fMode", [["quiz", t("quiz")], ["cards", t("cards")]], F.mode, "m")}</div>
       <p class="small">${esc(t("freeSub"))}</p>
       <span class="lbl">${esc(t("tables"))}</span>
       <div class="nums" id="fNums">${Array.from({ length: 20 }, (_, i) => i + 1).map(n => `<button data-t="${n}" aria-pressed="${F.tables.includes(n)}">${n}</button>`).join("")}</div>
@@ -723,18 +726,20 @@
     $("fQuick").onclick = e => { const b = e.target.closest("button"); if (b) { F.tables = b.dataset.set.split(",").map(Number); re(); } };
     $("fMax").onclick = e => { const b = e.target.closest("button"); if (b) { F.maxB = +b.dataset.x; re(); } };
     $("fLen").onclick = e => { const b = e.target.closest("button"); if (b) { F.len = +b.dataset.n; re(); } };
-    $("fStart").onclick = () => { startFree(); };
+    $("fStart").onclick = () => { closeModal(); startFree(); };
   }
 
   // ---------- parents area ----------
   function renderParents() {
+    if (!$("parents")) return;
     const P = $("parents");
     const weak = allFacts().filter(([a, b]) => lvl(a, b) === 1);
     let grid = '<div class="h">×</div>'; for (let b = 1; b <= 12; b++) grid += `<div class="h">${b}</div>`;
     for (let a = 1; a <= 12; a++) { grid += `<div class="h">${a}</div>`; for (let b = 1; b <= 12; b++) { const l = lvl(a, b); grid += `<div class="${l ? "s" + l : ""}" title="${a} × ${b} = ${a * b}"></div>`; } }
     const seg = (id, items, cur) => `<div class="seg sm" id="${id}">${items.map(([v, l]) => `<button data-v="${v}" aria-pressed="${String(v) === String(cur)}">${esc(l)}</button>`).join("")}</div>`;
-    P.innerHTML = `<h2>${esc(t("parentsTitle"))}</h2>
-      <div class="pgroup" style="border:0;margin-top:8px"><h3>${esc(t("progressH"))}</h3>
+    P.innerHTML = `
+      <div class="setrow" style="margin-top:0"><span>🌐 ${esc(t("langS"))}</span>${seg("pLang", [["de", "🇩🇪 Deutsch"], ["en", "🇬🇧 English"]], L)}</div>
+      <div class="pgroup"><h3>${esc(t("progressH"))}</h3>
         <p class="small">${esc(t("rankNow", t("ranks")[rankIdx()]))} · ${esc(t("vaultsOpen", S.vaults.length))} · ${esc(t("weekPill", weekCount()))}</p>
         <span class="lbl">${esc(t("ranksH"))}</span><ul class="ranklist">${t("ranks").map((x, i) => `<li class="${i <= rankIdx() ? "got" : ""}"><b>${esc(x)}</b> · ${esc(t("rankRules")[i])}</li>`).join("")}</ul>
         <span class="lbl">${esc(t("weakH"))}</span>
@@ -742,7 +747,7 @@
         <span class="lbl">${esc(t("gridH"))}</span><div class="mastery m12">${grid}</div>
         <div class="legend"><span><i style="background:var(--ok)"></i>${esc(t("strong"))}</span><span><i style="background:var(--signal)"></i>${esc(t("getting"))}</span><span><i style="background:var(--tang)"></i>${esc(t("needs"))}</span></div></div>
       <div class="pgroup"><h3>${esc(t("settingsH"))}</h3>
-        <div class="setrow"><span>${esc(t("langS"))}</span>${seg("pLang", [["en", "English"], ["de", "Deutsch"]], L)}</div>
+
         <div class="setrow"><span>${esc(t("limitS"))}</span>${seg("pLimit", [[10, "10 " + t("min")], [15, "15 " + t("min")], [20, "20 " + t("min")], [0, t("off")]], S.set.limit)}</div>
         <div class="setrow"><span>${esc(t("speedS"))}</span>${seg("pSpeed", [[1, t("on")], [0, t("off")]], S.set.speed ? 1 : 0)}</div>
         <div class="setrow"><span>${esc(t("startS"))}</span>${seg("pStart", [[0, "2·5·10"], [1, "3·4"], [2, "6·9"], [3, "7·8"]], S.set.start)}</div></div>
@@ -755,7 +760,7 @@
         <button class="link" id="bReset">${esc(t("reset"))}</button>
         <p class="note">${esc(t("privacyNote"))}</p></div>`;
     const segOn = (id, fn) => { $(id).onclick = e => { const b = e.target.closest("button"); if (b) { fn(b.dataset.v); save(); renderAll(); } }; };
-    segOn("pLang", v => { S.lang = v; });
+    segOn("pLang", v => { S.lang = v; setTimeout(() => { setLang(); openSettings(); }, 0); });
     segOn("pLimit", v => { S.set.limit = +v; if (G && G.kind === "recharge" && !blocked()) G = null; });
     segOn("pSpeed", v => { S.set.speed = v === "1"; });
     segOn("pStart", v => { S.set.start = +v; });
@@ -809,6 +814,12 @@
     c.innerHTML = Array.from({ length: 60 }, () => `<i style="left:${Math.random() * 100}%;background:${["#ffd23f", "#4cc9f0", "#ff8c42", "#2fbf71"][Math.random() * 4 | 0]};animation-delay:${Math.random() * .6}s"></i>`).join("");
     document.body.appendChild(c); setTimeout(() => c.remove(), 2600);
   }
+
+  // ---------- panels: free practice and the grown-ups' settings (⚙️) ----------
+  function openPractice() { modal(t("freeTitle"), `<div id="freeCard"></div>`, () => renderFree()); }
+  function openSettings() { modal(t("parentsTitle"), `<div id="parents"></div>`, () => renderParents()); }
+  $("gearBtn").onclick = openSettings;
+  if (location.hash === "#parents") setTimeout(openSettings, 0);
 
   // ---------- start ----------
   function renderAll() { setLang(); document.body.classList.toggle("fresh", isFresh()); renderVaults(); renderWeek(); renderFree(); renderParents(); showTab(TAB); }
