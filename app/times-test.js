@@ -11,7 +11,7 @@
   // ---------- saved data (this device only) ----------
   const KEY = "lt-times-test"; // TEST COPY: separate storage, so testing never touches real progress
   const fresh = () => ({ v: 2, lang: null, f: {}, vaults: [], grid: {}, chase: {}, days: {}, bonus: 0, case: { seen: 0, out: [], solved: false },
-    set: { limit: 10, speed: true, start: 0 }, free: { tables: [2, 3, 4, 5, 10], len: 20, maxB: 10, mode: "quiz" }, bag: {} });
+    set: { limit: 10, speed: true, start: 0, easy: false }, free: { tables: [2, 3, 4, 5, 10], len: 20, maxB: 10, mode: "quiz" }, bag: {} });
   function normalize(s) {
     const d = fresh();
     for (const k of Object.keys(d)) if (s[k] === undefined || s[k] === null && k !== "lang") s[k] = d[k];
@@ -78,6 +78,7 @@
   function rec(a, b, ok, ms) {
     const k = fk(a, b), f = S.f[k] || (S.f[k] = { h: [], t: [], d: 0 });
     f.h.push(ok ? 1 : 0); if (f.h.length > 6) f.h.shift();
+    if (!ok) f.c = false;
     if (ok && ms && ms < 60000) { f.t.push(Math.round(ms)); if (f.t.length > 3) f.t.shift(); }
     f.d = dayN(); save();
   }
@@ -148,6 +149,10 @@
     if (type === "glitch") { const tr = Math.random() < .45; return { type, a, b, tr, shown: tr ? a * b : wrongShown(a, b) }; }
     return { type, a, b };
   }
+  function choiceOpts(a, b) { // the right answer + 3 near misses
+    const p = a * b, near = [...new Set([p + a, p - a, p + b, p - b, p + 1, p - 1, p + 10, p - 10, p + 2, p - 2])].filter(x => x > 0 && x !== p);
+    return shuffle([p].concat(shuffle(near).slice(0, 3)));
+  }
   const mixType = () => { const r = Math.random(); return r < .2 ? "miss" : r < .35 ? "glitch" : "ask"; };
   function allFacts(max = 12) { const out = []; for (let a = 1; a <= max; a++) for (let b = a; b <= max; b++) out.push([a, b]); return out; }
 
@@ -175,8 +180,12 @@
     newF.forEach(([a, b], i) => {
       const at = Math.min(i * 2, cards.length);
       cards.splice(at, 0, { type: "intro", a, b });
-      cards.splice(Math.min(at + 3, cards.length), 0, { type: "ask", a, b, isNew: true });
+      cards.splice(Math.min(at + 3, cards.length), 0, { type: "choice", a, b, isNew: true, opts: choiceOpts(a, b) });
       cards.splice(Math.min(at + 9 + i, cards.length), 0, { type: "ask", a, b, isNew: true });
+    });
+    if (S.set.easy) cards.forEach((c, i) => {
+      const f = fact(c.a, c.b);
+      if (c.type === "ask" && !c.isNew && lvl(c.a, c.b) <= 1 && !(f && f.c)) cards[i] = { type: "choice", a: c.a, b: c.b, opts: choiceOpts(c.a, c.b) };
     });
     return { cards, learned: newF, vault: cv };
   }
@@ -292,6 +301,10 @@
     } else if (c.type === "glitch") {
       face = `<div><span class="tag glitch">${esc(t("tagGlitch"))}</span><div class="q glitchy">${c.a}<i> × </i>${c.b}<i> = </i>${c.shown}</div><p class="small">${esc(t("glitchQ"))}</p></div>`;
       ctl = `<div class="tf"><button data-tf="1"${dis}>${esc(t("rightBtn"))}</button><button class="bad" data-tf="0"${dis}>${esc(t("glitchBtn"))}</button></div>`;
+    } else if (c.type === "choice") {
+      const slot = fb ? `<span class="slot ${fb.ok ? "right" : "wrong"}">${c.a * c.b}</span>` : `<span class="slot">?</span>`;
+      face = `<div><span class="tag${c.isNew ? " new" : ""}">${esc(t("tagChoice"))}</span><div class="q">${c.a}<i> × </i>${c.b}</div>${slot}</div>`;
+      ctl = `<div class="choices">${c.opts.map(o => `<button data-ch="${o}" class="${fb ? (o === c.a * c.b ? "right" : o === G.picked ? "wrong" : "") : ""}"${dis}>${o}</button>`).join("")}</div>`;
     } else if (c.type === "miss") {
       const slot = fb ? `<span class="slot ${fb.ok ? "right" : "wrong"}">${fb.ok ? c.a : esc(G.typed) + " → " + c.a}</span>` : `<span class="slot" id="ans">${esc(G.typed) || "?"}</span>`;
       face = `<div><span class="tag">${esc(t("tagMiss"))}</span><div class="q"><i>?</i><i> × </i>${c.b}<i> = </i>${c.a * c.b}</div>${slot}<p class="small">${esc(t("typeHint"))}</p></div>`;
@@ -320,6 +333,7 @@
     const box = $("game");
     const pad = $("pad"); if (pad) pad.onclick = e => { const b = e.target.closest("button"); if (!b) return; if (b.dataset.d) typeDigit(b.dataset.d); else if (b.dataset.a === "del") del(); else submit(); };
     box.querySelectorAll("[data-tf]").forEach(b => b.onclick = () => answerTF(b.dataset.tf === "1"));
+    box.querySelectorAll("[data-ch]").forEach(b => b.onclick = () => answerChoice(+b.dataset.ch));
     const ib = $("introBtn"); if (ib) ib.onclick = nextCard;
     const fl = $("flipBtn"); if (fl) fl.onclick = flip;
     const cardEl = $("card"); if (cardEl) cardEl.onclick = () => { if (G.cards[G.i].type === "flash" && !G.flipped) flip(); };
@@ -344,10 +358,26 @@
     else {
       const p = c.a * c.b;
       bad(c, esc(c.type === "miss" ? t("wrongMiss", c.a, c.b, p) : t("wrongLine", c.a, c.b, p)) + `<span class="hint">${esc(X.hint(c.a, c.b, L))}</span>`);
-      if (G.kind === "mission") G.cards.splice(Math.min(G.i + 4 + (Math.random() * 3 | 0), G.cards.length), 0, makeCard(c.a, c.b, "ask"));
+      if (G.kind === "mission") retryLater(c);
     }
     G.fb = { ok }; renderGame();
     setTimeout(nextCard, ok ? 650 : 2600);
+  }
+  function retryLater(c) {
+    G.cards.splice(Math.min(G.i + 3 + (Math.random() * 2 | 0), G.cards.length), 0, { type: "choice", a: c.a, b: c.b, opts: choiceOpts(c.a, c.b) });
+    G.cards.splice(Math.min(G.i + 8 + (Math.random() * 3 | 0), G.cards.length), 0, makeCard(c.a, c.b, "ask"));
+  }
+  function answerChoice(v) {
+    const c = G.cards[G.i]; if (G.fb || c.type !== "choice") return;
+    const p = c.a * c.b, ok = v === p; tickTime(); G.picked = v;
+    if (ok) { // a right pick does not count towards "learned"; it unlocks the typed step in easier mode
+      const k = fk(c.a, c.b), f = S.f[k] || (S.f[k] = { h: [], t: [], d: dayN() }); f.c = true; save(); good();
+    } else {
+      rec(c.a, c.b, false);
+      bad(c, esc(t("wrongLine", c.a, c.b, p)) + `<span class="hint">${esc(X.hint(c.a, c.b, L))}</span>`);
+      if (G.kind === "mission") G.cards.splice(Math.min(G.i + 4, G.cards.length), 0, makeCard(c.a, c.b, "ask"));
+    }
+    G.fb = { ok }; renderGame(); setTimeout(nextCard, ok ? 700 : 2600);
   }
   function answerTF(saysRight) {
     const c = G.cards[G.i]; if (G.fb) return;
@@ -364,7 +394,7 @@
   }
   function nextCard() {
     if (!G || G.done || !G.cards) return;
-    G.i++; G.typed = ""; G.fb = null; G.flipped = false; G.cardT0 = 0;
+    G.i++; G.typed = ""; G.fb = null; G.flipped = false; G.cardT0 = 0; G.picked = null;
     if (G.i >= G.cards.length) finish(); else renderGame();
   }
   function guess(v) {
@@ -436,6 +466,7 @@
     if (!G || G.done || !G.cards) return;
     if (G.kind === "chase") { if (/^[0-9]$/.test(e.key)) chaseDigit(e.key); else if (e.key === "Backspace") chaseDel(); else if (e.key === "Enter") chaseSubmit(); return; }
     const c = G.cards[G.i]; if (!c) return;
+    if (c.type === "choice") { if (/^[1-4]$/.test(e.key) && c.opts) answerChoice(c.opts[+e.key - 1]); return; }
     if (/^[0-9]$/.test(e.key)) typeDigit(e.key);
     else if (e.key === "Backspace") del();
     else if (e.key === "Enter") { if (c.type === "intro") nextCard(); else if (c.type === "flash") G.flipped ? judge(true) : flip(); else submit(); }
@@ -750,6 +781,8 @@
 
         <div class="setrow"><span>${esc(t("limitS"))}</span>${seg("pLimit", [[10, "10 " + t("min")], [15, "15 " + t("min")], [20, "20 " + t("min")], [0, t("off")]], S.set.limit)}</div>
         <div class="setrow"><span>${esc(t("speedS"))}</span>${seg("pSpeed", [[1, t("on")], [0, t("off")]], S.set.speed ? 1 : 0)}</div>
+        <div class="setrow"><span>${esc(t("easyS"))}</span>${seg("pEasy", [[1, t("on")], [0, t("off")]], S.set.easy ? 1 : 0)}</div>
+        <p class="note" style="margin-top:-4px">${esc(t("easyNote"))}</p>
         <div class="setrow"><span>${esc(t("startS"))}</span>${seg("pStart", [[0, "2·5·10"], [1, "3·4"], [2, "6·9"], [3, "7·8"]], S.set.start)}</div></div>
       <div class="pgroup"><h3>${esc(t("backupH"))}</h3><p class="note">${esc(t("backupNote"))}</p>
         <div class="row" style="justify-content:flex-start"><button class="btn" id="bSave">${esc(t("saveBk"))}</button><button class="btn btn-ghost" id="bLoad">${esc(t("loadBk"))}</button><button class="btn btn-ghost" id="bCode">${esc(t("codeBk"))}</button></div>
@@ -764,6 +797,7 @@
     segOn("pLimit", v => { S.set.limit = +v; if (G && G.kind === "recharge" && !blocked()) G = null; });
     segOn("pSpeed", v => { S.set.speed = v === "1"; });
     segOn("pStart", v => { S.set.start = +v; });
+    segOn("pEasy", v => { S.set.easy = v === "1"; });
     const msg = m => { $("bMsg").textContent = m; };
     $("bSave").onclick = () => saveBackup().catch(() => {});
     $("bLoad").onclick = () => $("bFile").click();
