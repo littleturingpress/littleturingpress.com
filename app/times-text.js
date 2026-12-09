@@ -291,3 +291,41 @@ window.LTT.caseText = {
     }
   }
 };
+
+// ---------- Story scenes: [who, line]. who = leo | poppy | bit | narr | a suspect id ----------
+window.LTT.scenes = {
+  en: {
+    intro: [["narr", "The night before the Maths Fair. The Robot Lab."], ["poppy", "Leo, look! The glass case is empty!"], ["leo", "The Number Machine is gone!"], ["bit", "Beep… My sensors say: start at the train station."], ["leo", "Then let's go. Codebreakers, follow the path!"]],
+    station: [["narr", "The train station. Trains rush in and out."], ["poppy", "The station clock sees everything. Bit, can you read its memory?"], ["bit", "Beep boop… reading… Found something!"]],
+    tower: [["narr", "Up the clock tower. 132 steps!"], ["leo", "Phew! From up here we can see the whole town."], ["bit", "Zoom… zoom… There is something on the lab door!"]],
+    bakery: [["narr", "The bakery smells of warm buns."], ["bruno", "Me? A thief? I was busy baking all evening!"], ["poppy", "Can anyone prove that?"], ["bruno", "Ask my helpers!"]],
+    museum: [["narr", "The museum is quiet. Old clocks tick everywhere."], ["leo", "That purple thread… Is Stella our thief?"], ["poppy", "Wait! Look at the museum shop."]],
+    park: [["narr", "The park is dark. Only one lamp is on."], ["bit", "Torch on! Beep!"], ["poppy", "Under the bench! Something small and soft…"]],
+    library: [["narr", "The library. Thousands of books. Very, very quiet."], ["lina", "Shhh! This is a library. I locked up early and went home."], ["leo", "Did anyone see you?"], ["lina", "Er… no."]],
+    harbour: [["narr", "The harbour. Waves splash against the boats."], ["max", "Ahoy, detectives! I saw something last night."], ["leo", "Tell us everything, Captain!"]],
+    observatory: [["narr", "Up the hill to the observatory."], ["stella", "I was here all evening, counting stars!"], ["poppy", "Can you prove it?"], ["stella", "My telescope can!"]],
+    lab: [["narr", "Back at the Robot Lab."], ["bit", "The machine's screen still has power. Let me look…"], ["leo", "The last sum it did… That's our last clue!"], ["poppy", "Now we have all the clues. Who did it?"]],
+    tunnel: [["narr", "Behind the library, an old door creaks open."], ["leo", "A secret tunnel! Where does it go?"], ["bit", "My map says… straight to the Robot Lab!"]],
+    rooftop: [["narr", "The next day. The Maths Fair on the rooftop!"], ["leo", "The Number Machine is back!"], ["bit", "And I won first prize! Beep beep hooray!"], ["poppy", "Another case closed, team."]],
+    ending: [["narr", "The library. Shelf number 64."], ["poppy", "Here it is! The Number Machine!"], ["lina", "Oh dear… You found it. I only wanted to sort my 10,000 books before the fair."], ["lina", "I was going to bring it back. I'm sorry."], ["leo", "Next time, just ask! The machine can help the fair AND the library."], ["bit", "Case closed! Beep boop!"]]
+  },
+  de: {
+    intro: [["narr", "Die Nacht vor dem Mathefest. Das Roboter-Labor."], ["poppy", "Leo, schau! Die Glasvitrine ist leer!"], ["leo", "Die Zahlenmaschine ist weg!"], ["bit", "Piep… Meine Sensoren sagen: Wir fangen am Bahnhof an."], ["leo", "Dann los. Codeknacker, folgt dem Weg!"]],
+    station: [["narr", "Der Bahnhof. Züge fahren ein und aus."], ["poppy", "Die Bahnhofsuhr sieht alles. Bit, kannst du ihren Speicher lesen?"], ["bit", "Piep piep… lese… Ich habe etwas gefunden!"]],
+    tower: [["narr", "Hoch auf den Uhrturm. 132 Stufen!"], ["leo", "Puh! Von hier oben sehen wir die ganze Stadt."], ["bit", "Zoom… zoom… An der Labortür ist etwas!"]],
+    bakery: [["narr", "In der Bäckerei riecht es nach warmen Brötchen."], ["bruno", "Ich? Ein Dieb? Ich habe den ganzen Abend gebacken!"], ["poppy", "Kann das jemand bestätigen?"], ["bruno", "Fragt meine Helfer!"]],
+    museum: [["narr", "Im Museum ist es still. Überall ticken alte Uhren."], ["leo", "Dieser lila Faden… Ist Stella die Diebin?"], ["poppy", "Warte! Schau mal in den Museumsladen."]],
+    park: [["narr", "Der Park ist dunkel. Nur eine Lampe brennt."], ["bit", "Taschenlampe an! Piep!"], ["poppy", "Unter der Bank! Etwas Kleines, Weiches…"]],
+    library: [["narr", "Die Bücherei. Tausende Bücher. Ganz, ganz leise."], ["lina", "Pssst! Das ist eine Bücherei. Ich habe früh abgeschlossen und bin nach Hause gegangen."], ["leo", "Hat dich jemand gesehen?"], ["lina", "Äh… nein."]],
+    harbour: [["narr", "Der Hafen. Wellen klatschen an die Boote."], ["max", "Ahoi, Detektive! Ich habe gestern Abend etwas gesehen."], ["leo", "Erzählen Sie alles, Kapitän!"]],
+    observatory: [["narr", "Den Hügel hinauf zur Sternwarte."], ["stella", "Ich war den ganzen Abend hier und habe Sterne gezählt!"], ["poppy", "Können Sie das beweisen?"], ["stella", "Mein Teleskop kann es!"]],
+    lab: [["narr", "Zurück im Roboter-Labor."], ["bit", "Der Bildschirm der Maschine hat noch Strom. Ich schaue mal…"], ["leo", "Die letzte Rechnung… Das ist unser letzter Hinweis!"], ["poppy", "Jetzt haben wir alle Hinweise. Wer war es?"]],
+    tunnel: [["narr", "Hinter der Bücherei knarrt eine alte Tür."], ["leo", "Ein Geheimgang! Wohin führt er?"], ["bit", "Meine Karte sagt… direkt zum Roboter-Labor!"]],
+    rooftop: [["narr", "Am nächsten Tag. Das Mathefest auf dem Dach!"], ["leo", "Die Zahlenmaschine ist zurück!"], ["bit", "Und ich habe den ersten Preis gewonnen! Piep piep hurra!"], ["poppy", "Wieder ein Fall gelöst, Team."]],
+    ending: [["narr", "Die Bücherei. Regal Nummer 64."], ["poppy", "Da ist sie! Die Zahlenmaschine!"], ["lina", "Oje… Ihr habt sie gefunden. Ich wollte nur vor dem Fest meine 10.000 Bücher sortieren."], ["lina", "Ich wollte sie wieder zurückbringen. Es tut mir leid."], ["leo", "Frag nächstes Mal einfach! Die Maschine kann dem Fest UND der Bücherei helfen."], ["bit", "Fall gelöst! Piep piep!"]]
+  }
+};
+window.LTT.sceneUi = {
+  en: { next: "Next ▶", clue: "Show the clue 🔍", close: "Close", skip: "Skip", start: "▶ Start the story", replay: "▶ Story", names: { leo: "Leo", poppy: "Poppy", bit: "Bit", bruno: "Bruno", lina: "Lina", max: "Captain Max", stella: "Dr. Stella" } },
+  de: { next: "Weiter ▶", clue: "Hinweis zeigen 🔍", close: "Schließen", skip: "Überspringen", start: "▶ Geschichte starten", replay: "▶ Geschichte", names: { leo: "Leo", poppy: "Poppy", bit: "Bit", bruno: "Bruno", lina: "Lina", max: "Kapitän Max", stella: "Dr. Stella" } }
+};

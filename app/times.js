@@ -512,7 +512,8 @@
     const [txt, word] = C().clues[pl.id];
     return `<div class="clue"><span class="tag">🔍 ${n ? n + " · " : ""}${esc(C().places[pl.id])}</span>
       <p>${esc(nb(txt))}</p><div class="cword"><span class="small">${esc(C().word)}</span> <span class="pigw">${[...word].map(c => pig(c, 22)).join("")}</span>
-      <button class="link" data-show="${esc(word)}">${esc(C().show)}</button></div></div>`;
+      <button class="link" data-show="${esc(word)}">${esc(C().show)}</button></div>
+      <button class="link" data-replay="${pl.id}">${esc(UI().replay)}</button></div>`;
   }
   function bindShow(root) { root.querySelectorAll("[data-show]").forEach(b => b.onclick = () => { b.outerHTML = `<b class="code-ans">${esc(b.dataset.show)}</b>`; }); }
 
@@ -530,6 +531,8 @@
       const clues = X.places.slice(0, nOpen).map((pl, i) => `<li><button class="link" data-v="${order[i]}">${i + 1}. ${esc(CT.places[pl.id])}</button> ${esc(nb(CT.clues[pl.id][0]))}</li>`).join("");
       caseHTML = `<div class="case"><h3>${cs.solved ? "✅ " : "🔍 "}${esc(CT.title)}</h3>
         ${cs.solved ? `<p><b>${esc(CT.solvedH)}</b> ${esc(CT.ending)}</p>` : `<p class="small">${esc(CT.intro)}</p>`}
+        ${!cs.intro ? `<div class="row" style="justify-content:flex-start;margin:4px 0 10px"><button class="btn btn-big" id="storyStart">${esc(UI().start)}</button></div>`
+          : `<button class="link" id="storyReplay" style="margin:0 0 8px">${esc(UI().replay)}</button>`}
         <span class="lbl">${esc(CT.suspectsH)}</span>${!cs.solved ? `<p class="note" style="margin-top:0">${esc(CT.crossHint)}</p>` : ""}
         <div class="suspects">${X.suspectIds.map(id => { const [ic, nm, look, why] = CT.suspects[id]; const out = cs.out.includes(id) || (cs.solved && id !== X.culprit);
           return `<button class="sus${out ? " out" : ""}${cs.solved && id === X.culprit ? " caught" : ""}" data-sus="${id}"><span class="si">${ic}</span><span><b>${esc(nm)}</b><small>${esc(look)}</small><small><i>${esc(why)}</i></small></span></button>`; }).join("")}</div>
@@ -543,13 +546,41 @@
     $("vaultCard").querySelectorAll("[data-v]").forEach(b => b.onclick = () => openVault(+b.dataset.v));
     $("vaultCard").querySelectorAll("[data-sus]").forEach(b => b.onclick = () => { if (cs.solved) return; const id = b.dataset.sus; cs.out = cs.out.includes(id) ? cs.out.filter(x => x !== id) : cs.out.concat(id); save(); renderVaults(); });
     const ac = $("accuse"); if (ac) ac.onclick = accuse;
+    const ss = $("storyStart"); if (ss) ss.onclick = () => { cs.intro = true; save(); playScene("intro", () => renderVaults()); };
+    const sr = $("storyReplay"); if (sr) sr.onclick = () => playScene(cs.solved ? "ending" : "intro");
   }
+  // ---------- story scenes (tap through, characters + speech bubbles) ----------
+  const PORTRAIT = { leo: "../assets/img/leo.webp", poppy: "../assets/img/poppy.webp", bit: BIT };
+  const UI = () => (X.sceneUi[L] || X.sceneUi.en);
+  function playScene(key, done, lastLabel) {
+    const lines = (X.scenes[L] || X.scenes.en)[key], U = UI();
+    if (!lines) { if (done) done(); return; }
+    const spot = X.places.concat(X.bonusPlaces).find(p => p.id === ({ intro: "lab", ending: "library" }[key] || key)) || { x: 50, y: 50 };
+    closeModal();
+    const m = document.createElement("div"); m.className = "modal story"; m.id = "modal"; document.body.appendChild(m);
+    let i = 0;
+    const finish = () => { m.remove(); if (done) done(); };
+    const draw = () => {
+      const [who, txt] = lines[i], last = i === lines.length - 1, side = who === "poppy" || who === "bit" ? "r" : "l";
+      const fig = who === "narr" ? "" : PORTRAIT[who] ? `<img class="fig ${side}" src="${PORTRAIT[who]}" alt="">` : `<div class="fig emo ${side}" aria-hidden="true">${C().suspects[who][0]}</div>`;
+      m.innerHTML = `<div class="story-box" role="dialog" aria-modal="true" aria-label="${esc(C().title)}" style="background-position:${spot.x}% ${spot.y}%">
+        <button class="skip" id="sSkip">${esc(U.skip)} ⏭</button>
+        <div class="stage">${fig}</div>
+        ${who === "narr" ? `<div class="narr">${esc(txt)}</div>` : `<div class="sb ${side}"><b>${esc(U.names[who])}</b>${esc(nb(txt))}</div>`}
+        <div class="sdots">${lines.map((_, k) => `<i class="${k <= i ? "on" : ""}"></i>`).join("")}</div>
+        <button class="btn btn-big" id="sNext">${esc(last ? (lastLabel || U.close) : U.next)}</button></div>`;
+      $("sNext").onclick = () => { if (last) finish(); else { i++; draw(); } };
+      $("sSkip").onclick = finish; $("sNext").focus();
+    };
+    draw();
+  }
+
   function accuse() {
     const CT = C(), cs = caseState();
     modal(CT.accuseH, `<div class="suspects" id="accList">${X.suspectIds.map(id => { const [ic, nm, look] = CT.suspects[id]; return `<button class="sus" data-acc="${id}"><span class="si">${ic}</span><span><b>${esc(nm)}</b><small>${esc(look)}</small></span></button>`; }).join("")}</div><p id="accMsg" role="status" style="margin-top:12px"></p>`, m => {
       m.querySelectorAll("[data-acc]").forEach(b => b.onclick = () => {
         const id = b.dataset.acc;
-        if (id === X.culprit) { cs.solved = true; save(); $("accList").outerHTML = ""; $("accMsg").innerHTML = `<b>${esc(CT.solvedH)}</b><br>${esc(CT.ending)}`; confetti(); renderVaults(); }
+        if (id === X.culprit) { cs.solved = true; save(); playScene("ending", () => { renderVaults(); confetti(); }); }
         else { $("accMsg").innerHTML = `${esc(CT.wrong)}<br><span class="small">${esc(CT.why[id])}</span>`; b.classList.add("out"); }
       });
     });
@@ -568,8 +599,15 @@
   function closeModal() { const m = $("modal"); if (m) m.remove(); document.body.classList.remove("printing"); }
   document.addEventListener("keydown", e => { if (e.key === "Escape") closeModal(); });
 
-  function openVault(v) {
+  function openVault(v, noStory) {
     const o = isOpen(v), co = chaseOk(v), P = placeOf(v), cs = caseState();
+    if (!noStory && P.place && P.unlocked) {
+      const key = P.place.id, bseen = cs.bseen || [], isNew = P.bonus ? !bseen.includes(key) : P.idx + 1 > cs.seen;
+      const go = () => playScene(key, () => openVault(v, true), UI().clue);
+      if (P.bonus && isNew) { cs.bseen = bseen.concat(key); save(); }
+      if (!cs.intro && !P.bonus) { cs.intro = true; save(); playScene("intro", go); return; }
+      if (isNew) { go(); return; }
+    }
     let top = "";
     if (P.place) {
       if (P.unlocked) { top = clueHTML(P.place, P.bonus ? 0 : P.idx + 1); if (!P.bonus && P.idx + 1 > cs.seen) { cs.seen = P.idx + 1; save(); renderVaults(); } }
@@ -587,6 +625,7 @@
         ${rw("rCert", "📜", t("certBtn"), t("certSub"), !o)}
       </div>`, () => {
       bindShow($("modal"));
+      $("modal").querySelectorAll("[data-replay]").forEach(b => b.onclick = () => playScene(b.dataset.replay, () => openVault(v, true), UI().clue));
       $("rPrac").onclick = () => { closeModal(); startTable(v); };
       if ($("rChase")) $("rChase").onclick = () => { closeModal(); startChase(v); };
       $("rGrid").onclick = () => openGrid(v);
