@@ -542,7 +542,7 @@
           : `<div style="margin:2px 0 10px"><button class="btn btn-ghost sbtn" id="storyReplay">${esc(UI().replay)}</button></div>`}
         <span class="lbl">${esc(CT.suspectsH)}</span>${!cs.solved ? `<p class="note" style="margin-top:0">${esc(CT.crossHint)}</p>` : ""}
         <div class="suspects">${X.suspectIds.map(id => { const [ic, nm, look, why] = CT.suspects[id]; const out = cs.out.includes(id) || (cs.solved && id !== X.culprit);
-          return `<button class="sus${out ? " out" : ""}${cs.solved && id === X.culprit ? " caught" : ""}" data-sus="${id}"><span class="si">${ic}</span><span><b>${esc(nm)}</b><small>${esc(look)}</small><small><i>${esc(why)}</i></small></span></button>`; }).join("")}</div>
+          return `<button class="sus${out ? " out" : ""}${cs.solved && id === X.culprit ? " caught" : ""}" data-sus="${id}"><img class="sav" src="${PORTRAIT[id]}" alt="" loading="lazy"><span><b>${esc(nm)}</b><small>${esc(look)}</small><small><i>${esc(why)}</i></small></span></button>`; }).join("")}</div>
         <span class="lbl">${esc(CT.cluesH)} (${nOpen}/9)</span><ol class="clues">${clues}</ol>
         ${nOpen < 9 ? `<p class="note">${esc(nOpen ? CT.nextClue : CT.firstClue)}</p>` : !cs.solved ? `<div class="row"><button class="btn btn-big" id="accuse">${esc(CT.accuse)}</button></div>` : ""}
         <p class="note">${esc(CT.bonusNote)}</p></div>`;
@@ -557,7 +557,8 @@
     const sr = $("storyReplay"); if (sr) sr.onclick = () => playScene(cs.solved ? "ending" : "intro");
   }
   // ---------- story scenes (tap through, characters + speech bubbles) ----------
-  const PORTRAIT = { leo: "../assets/img/leo.webp", poppy: "../assets/img/poppy.webp", bit: BIT };
+  const PORTRAIT = { leo: "../assets/img/leo.webp", poppy: "../assets/img/poppy.webp", bit: BIT,
+    bruno: "../assets/img/bruno.webp", lina: "../assets/img/lina.webp", max: "../assets/img/max.webp", stella: "../assets/img/stella.webp" };
   const UI = () => (X.sceneUi[L] || X.sceneUi.en);
   function playScene(key, done, lastLabel) {
     const lines = (X.scenes[L] || X.scenes.en)[key], U = UI();
@@ -584,7 +585,7 @@
 
   function accuse() {
     const CT = C(), cs = caseState();
-    modal(CT.accuseH, `<div class="suspects" id="accList">${X.suspectIds.map(id => { const [ic, nm, look] = CT.suspects[id]; return `<button class="sus" data-acc="${id}"><span class="si">${ic}</span><span><b>${esc(nm)}</b><small>${esc(look)}</small></span></button>`; }).join("")}</div><p id="accMsg" role="status" style="margin-top:12px"></p>`, m => {
+    modal(CT.accuseH, `<div class="suspects" id="accList">${X.suspectIds.map(id => { const [ic, nm, look] = CT.suspects[id]; return `<button class="sus" data-acc="${id}"><img class="sav" src="${PORTRAIT[id]}" alt=""><span><b>${esc(nm)}</b><small>${esc(look)}</small></span></button>`; }).join("")}</div><p id="accMsg" role="status" style="margin-top:12px"></p>`, m => {
       m.querySelectorAll("[data-acc]").forEach(b => b.onclick = () => {
         const id = b.dataset.acc;
         if (id === X.culprit) { cs.solved = true; save(); playScene("ending", () => { renderVaults(); confetti(); }); }
