@@ -192,6 +192,20 @@
     return out;
   }
 
+  // ---------- tabs: Mission · Practice · Parents ----------
+  const TABS = ["mission", "practice", "parents"];
+  let TAB = TABS.includes(location.hash.slice(1)) ? location.hash.slice(1) : "mission";
+  function showTab(name, push) {
+    if (!TABS.includes(name)) name = "mission";
+    if (G && G.tab && ((G.tab !== name && name !== "parents") || (G.kind === "chase" && name !== "mission"))) { stopChase(); G = null; }
+    TAB = name;
+    document.querySelectorAll("[data-in]").forEach(el => { el.hidden = !el.dataset.in.split(" ").includes(name); });
+    document.querySelectorAll("[data-tab]").forEach(b => { b.setAttribute("aria-pressed", b.dataset.tab === name); b.setAttribute("aria-selected", b.dataset.tab === name); });
+    if (push && location.hash.slice(1) !== name) history.replaceState(null, "", "#" + name);
+    renderGame();
+  }
+  window.addEventListener("hashchange", () => showTab(location.hash.slice(1)));
+
   // ---------- game state ----------
   let G = null, chaseTok = 0;
   const answerable = () => G.cards.filter(c => c.type !== "intro").length;
@@ -200,7 +214,7 @@
     stopChase();
     if (blocked()) { G = { kind: "recharge" }; renderGame(); scrollToGame(); return; }
     G = Object.assign({ kind, cards, i: 0, score: 0, streak: 0, best: 0, missed: [], typed: "", fb: null,
-      msg: nextRiddle(), say: { text: t("hello"), mood: "" }, t0: Date.now(), last: Date.now(), done: false }, extra || {});
+      msg: nextRiddle(), say: { text: t("hello"), mood: "" }, t0: Date.now(), last: Date.now(), done: false, tab: TAB }, extra || {});
     renderGame(); scrollToGame();
   }
   function startMission() { const m = buildMission(); startRound("mission", m.cards, { learned: m.learned }); }
@@ -215,6 +229,7 @@
     startRound("free", cards);
   }
   function startTable(v) {
+    if (TAB !== "mission") showTab("mission", true);
     const list = []; for (let b = 1; b <= 10; b++) list.push([v, b]);
     startRound("free", weightedFree(list, 10).map(([a, b]) => makeCard(a, b, Math.random() < .25 ? "miss" : "ask")));
   }
@@ -244,6 +259,7 @@
 
   function renderGame() {
     const box = $("game"); renderStats();
+    box.hidden = TAB === "parents" || (TAB === "practice" && !G);
     if (!G || G.kind === "recharge" || G.kind === "empty") { box.innerHTML = G && G.kind === "recharge" ? rechargeHTML() : G && G.kind === "empty" ? `<p>${esc(t("pickTable"))}</p>` : startHTML(); bindStart(); return; }
     if (G.kind === "chase") { renderChase(); return; }
     if (G.done) { box.innerHTML = endHTML(); bindEnd(); return; }
@@ -372,6 +388,7 @@
     $("game").querySelectorAll("[data-vault]").forEach(b => b.onclick = () => openVault(+b.dataset.vault));
   }
   function startHTML() {
+    if (TAB === "practice") return `<div class="start"><img src="${BIT}" width="72" height="72" alt="" style="margin:0 auto 6px"><h2>${esc(t("freeTitle"))}</h2><p>${esc(t("practiceIdle"))}</p></div>`;
     const cv = currentVault(), d = S.days[dayKey()];
     return `<div class="start"><img src="${BIT}" width="96" height="96" alt="" style="margin:0 auto 8px">
       <h2>${esc(t("missionTitle"))}</h2><p>${esc(t("missionSub"))}</p>
@@ -404,14 +421,14 @@
     <circle cx="20" cy="32" r="3" fill="#ffd23f"/><circle cx="34" cy="40" r="3.4" fill="#ffd23f"/><circle cx="46" cy="28" r="10" fill="#b794ff" stroke="#2a0f5e" stroke-width="2.5"/>
     <circle cx="49" cy="26" r="3.6" fill="#fff"/><circle cx="50" cy="26.5" r="1.8" fill="#081230"/><path d="M45 33 q4 3 8 0" stroke="#2a0f5e" stroke-width="2" fill="none"/></svg>`;
   function startChase(v) {
-    stopChase();
+    stopChase(); if (TAB !== "mission") showTab("mission", true);
     if (!S.set.speed) return;
     if (blocked()) { G = { kind: "recharge" }; renderGame(); scrollToGame(); return; }
     const times = []; for (let b = 1; b <= 10; b++) { const f = fact(v, b); if (f) times.push(...f.t); }
     const T = Math.min(7000, Math.max(1800, median(times) || 4000)), cf = (S.chase[v] && S.chase[v].f) || 1.3;
     const list = []; for (let b = 1; b <= 10; b++) list.push([v, b]);
     G = { kind: "chase", v, cards: shuffle(list).map(([a, b]) => makeCard(a, b, "ask")), i: 0, bit: 0, bug: -25, typed: "", fb: null,
-      speed: 125 / (10 * T * cf + 1500), state: "count", count: 3, tok: ++chaseTok, last: Date.now(), say: { text: t("chaseHow"), mood: "" }, done: false };
+      speed: 125 / (10 * T * cf + 1500), tab: "mission", state: "count", count: 3, tok: ++chaseTok, last: Date.now(), say: { text: t("chaseHow"), mood: "" }, done: false };
     renderGame(); scrollToGame();
     const tok = G.tok;
     const cd = () => { if (!G || G.tok !== tok) return; G.count--; if (G.count > 0) { renderChase(); setTimeout(cd, 800); } else { G.state = "run"; G.cardT0 = Date.now(); G.say = { text: t("chaseGo"), mood: "happy" }; renderChase(); G.ts = performance.now(); requestAnimationFrame(loop); } };
@@ -577,17 +594,17 @@
     $("fQuick").onclick = e => { const b = e.target.closest("button"); if (b) { F.tables = b.dataset.set.split(",").map(Number); re(); } };
     $("fMax").onclick = e => { const b = e.target.closest("button"); if (b) { F.maxB = +b.dataset.x; re(); } };
     $("fLen").onclick = e => { const b = e.target.closest("button"); if (b) { F.len = +b.dataset.n; re(); } };
-    $("fStart").onclick = () => startFree();
+    $("fStart").onclick = () => { startFree(); };
   }
 
   // ---------- parents area ----------
   function renderParents() {
-    const P = $("parents"), wasOpen = P.open;
+    const P = $("parents");
     const weak = allFacts().filter(([a, b]) => lvl(a, b) === 1);
     let grid = '<div class="h">×</div>'; for (let b = 1; b <= 12; b++) grid += `<div class="h">${b}</div>`;
     for (let a = 1; a <= 12; a++) { grid += `<div class="h">${a}</div>`; for (let b = 1; b <= 12; b++) { const l = lvl(a, b); grid += `<div class="${l ? "s" + l : ""}" title="${a} × ${b} = ${a * b}"></div>`; } }
     const seg = (id, items, cur) => `<div class="seg sm" id="${id}">${items.map(([v, l]) => `<button data-v="${v}" aria-pressed="${String(v) === String(cur)}">${esc(l)}</button>`).join("")}</div>`;
-    P.innerHTML = `<summary><h2>${esc(t("parentsTitle"))}</h2></summary>
+    P.innerHTML = `<h2>${esc(t("parentsTitle"))}</h2>
       <div class="pgroup" style="border:0;margin-top:8px"><h3>${esc(t("progressH"))}</h3>
         <p class="small">${esc(t("rankNow", t("ranks")[rankIdx()]))} · ${esc(t("vaultsOpen", S.vaults.length))} · ${esc(t("weekPill", weekCount()))}</p>
         <span class="lbl">${esc(t("weakH"))}</span>
@@ -607,7 +624,6 @@
         <p class="note" id="bMsg" role="status"></p>
         <button class="link" id="bReset">${esc(t("reset"))}</button>
         <p class="note">${esc(t("privacyNote"))}</p></div>`;
-    P.open = wasOpen;
     const segOn = (id, fn) => { $(id).onclick = e => { const b = e.target.closest("button"); if (b) { fn(b.dataset.v); save(); renderAll(); } }; };
     segOn("pLang", v => { S.lang = v; });
     segOn("pLimit", v => { S.set.limit = +v; if (G && G.kind === "recharge" && !blocked()) G = null; });
@@ -622,7 +638,7 @@
     let sure = false;
     $("bReset").onclick = () => {
       if (!sure) { sure = true; $("bReset").textContent = t("resetSure"); setTimeout(() => { sure = false; const r = $("bReset"); if (r) r.textContent = t("reset"); }, 3000); return; }
-      const keep = { lang: S.lang, set: S.set }; S = normalize(Object.assign(fresh(), keep)); save(); G = null; renderAll(); $("parents").open = true; $("bMsg").textContent = t("cleared");
+      const keep = { lang: S.lang, set: S.set }; S = normalize(Object.assign(fresh(), keep)); save(); G = null; renderAll(); $("bMsg").textContent = t("cleared");
     };
   }
 
@@ -644,7 +660,7 @@
   }
   function restore(o) {
     if (!o || o.v !== 2 || typeof o.f !== "object") return false;
-    S = normalize(o); save(); G = null; renderAll(); $("parents").open = true; return true;
+    S = normalize(o); save(); G = null; renderAll(); return true;
   }
   async function saveBackup() {
     const json = JSON.stringify(backupObj(), null, 1), name = "bit-progress.json";
@@ -665,10 +681,11 @@
   }
 
   // ---------- start ----------
-  function renderAll() { setLang(); renderGame(); renderVaults(); renderWeek(); renderFree(); renderParents(); }
+  function renderAll() { setLang(); renderVaults(); renderWeek(); renderFree(); renderParents(); showTab(TAB); }
+  document.querySelectorAll("[data-tab]").forEach(b => b.onclick = () => { showTab(b.dataset.tab, true); window.scrollTo({ top: 0 }); });
   document.querySelectorAll("[data-lang]").forEach(b => b.onclick = () => { S.lang = b.dataset.lang; save(); if (G && G.msg && !G.done && G.kind !== "chase") G.msg = nextRiddle(); renderAll(); });
   S = load(); pruneDays(); checkVaults(); save();
   renderAll();
   // test hook (used by automated checks only)
-  window.__ltt = { get S() { return S; }, get G() { return G; }, rec, checkVaults, renderAll, startChase, encode, decode, restore };
+  window.__ltt = { get S() { return S; }, get G() { return G; }, showTab, rec, checkVaults, renderAll, startChase, encode, decode, restore };
 })();

@@ -290,3 +290,6 @@ textarea.code { width:100%; font-family:"Code",monospace; font-size:.75rem; bord
   #game .bar { margin:8px 0 10px; }
   #game .tag { margin-bottom:4px; }
 }
+/* tabs */
+.tabs { display:flex; width:100%; margin:0 0 14px; background:#fff; }
+.tabs button { flex:1; min-height:42px; font-size:.95rem; }

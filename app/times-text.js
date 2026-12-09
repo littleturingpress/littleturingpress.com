@@ -2,7 +2,8 @@
 window.LTT = (function () {
   "use strict";
   const en = {
-    back: "← Back to the app", title: "Times Tables", bookTag: "The book",
+    back: "← Back to the app", title: "Times Tables", tabMission: "🔐 Mission", tabPractice: "✏️ Practice", tabParents: "👪 Parents",
+    practiceIdle: "Pick tables below and press Start practice.", bookTag: "The book",
     bookText: "More codes, puzzles and a mystery with Leo, Poppy and Bit.",
     privacy: "No ads. No accounts. Your child's progress stays on this device.",
     ranks: ["Rookie", "Agent", "Codebreaker", "Master Codebreaker"], bonusBadge: "11s & 12s badge",
@@ -68,7 +69,8 @@ window.LTT = (function () {
   };
 
   const de = {
-    back: "← Zurück zur App", title: "Einmaleins", bookTag: "Das Buch",
+    back: "← Zurück zur App", title: "Einmaleins", tabMission: "🔐 Mission", tabPractice: "✏️ Üben", tabParents: "👪 Eltern",
+    practiceIdle: "Wähle unten die Reihen und tippe auf „Üben starten“.", bookTag: "Das Buch",
     bookText: "Mehr Codes, Rätsel und ein Krimi mit Leo, Poppy und Bit (auf Englisch).",
     privacy: "Keine Werbung. Kein Konto. Der Fortschritt bleibt auf diesem Gerät.",
     ranks: ["Neuling", "Agent", "Codeknacker", "Meister-Codeknacker"], bonusBadge: "11er- & 12er-Abzeichen",
