@@ -364,6 +364,8 @@
     say(pct >= .8 ? t("endGreat") : pct >= .5 ? t("endGood") : t("endTry"), pct >= .5 ? "happy" : "");
     renderAll();
     if (pct >= .8 || G.newVaults.length) confetti();
+    const cs = caseState();
+    if (G.kind === "mission" && !cs.intro) setTimeout(() => { if (!$("modal")) playScene("intro", () => { cs.intro = true; save(); renderVaults(); }); }, 1400);
   }
   function endHTML() {
     const uniq = [...new Map(G.missed.map(m => [fk(...m), m])).values()];
@@ -531,7 +533,7 @@
     };
     const markers = X.places.map((pl, i) => mk(pl, order[i], i)).join("") + X.bonusPlaces.map(pl => mk(pl, pl.v, 0, true)).join("");
     let caseHTML;
-    if (!nOpen) caseHTML = `<p class="small" style="margin-top:12px">🔍 ${esc(CT.locked)}</p>`;
+    if (!nOpen && !cs.intro) caseHTML = `<p class="small" style="margin-top:12px">🔍 ${esc(CT.locked)}</p>`;
     else {
       const clues = X.places.slice(0, nOpen).map((pl, i) => `<li><button class="link" data-v="${order[i]}">${i + 1}. ${esc(CT.places[pl.id])}</button> ${played(pl.id) && cs.intro ? esc(nb(CT.clues[pl.id][0])) : `<button class="link newclue" data-v="${order[i]}">▶ ${esc(CT.newClue)}</button>`}</li>`).join("");
       caseHTML = `<div class="case"><h3>${cs.solved ? "✅ " : "🔍 "}${esc(CT.title)}</h3>
@@ -542,7 +544,7 @@
         <div class="suspects">${X.suspectIds.map(id => { const [ic, nm, look, why] = CT.suspects[id]; const out = cs.out.includes(id) || (cs.solved && id !== X.culprit);
           return `<button class="sus${out ? " out" : ""}${cs.solved && id === X.culprit ? " caught" : ""}" data-sus="${id}"><span class="si">${ic}</span><span><b>${esc(nm)}</b><small>${esc(look)}</small><small><i>${esc(why)}</i></small></span></button>`; }).join("")}</div>
         <span class="lbl">${esc(CT.cluesH)} (${nOpen}/9)</span><ol class="clues">${clues}</ol>
-        ${nOpen < 9 ? `<p class="note">${esc(CT.nextClue)}</p>` : !cs.solved ? `<div class="row"><button class="btn btn-big" id="accuse">${esc(CT.accuse)}</button></div>` : ""}
+        ${nOpen < 9 ? `<p class="note">${esc(nOpen ? CT.nextClue : CT.firstClue)}</p>` : !cs.solved ? `<div class="row"><button class="btn btn-big" id="accuse">${esc(CT.accuse)}</button></div>` : ""}
         <p class="note">${esc(CT.bonusNote)}</p></div>`;
     }
     $("vaultCard").innerHTML = `<h2>${esc(t("vaultsTitle"))}</h2><p class="small">${esc(t("vaultsSub"))}</p>

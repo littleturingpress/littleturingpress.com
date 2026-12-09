@@ -229,7 +229,8 @@ window.LTT.caseText = {
   en: {
     title: "Case: Who took the Number Machine?",
     intro: "Professor Pennywhistle built the Number Machine for tomorrow's Maths Fair. Tonight it vanished from the Robot Lab! Every vault you open shows you a new clue.",
-    locked: "Open your first vault to start a real case!",
+    locked: "Finish your first mission to start a real case!",
+    firstClue: "First clue: open your first vault.",
     suspectsH: "Suspects", crossHint: "Tap a suspect to cross them out.",
     cluesH: "Clues", nextClue: "Next clue: open your next vault.", newClue: "New clue!",
     word: "Secret word:", show: "Show", accuse: "Name the thief!", accuseH: "Who took the Number Machine?",
@@ -261,7 +262,8 @@ window.LTT.caseText = {
   de: {
     title: "Fall: Wer hat die Zahlenmaschine?",
     intro: "Professor Pfiffig hat die Zahlenmaschine für das Mathefest morgen gebaut. Heute Abend ist sie aus dem Roboter-Labor verschwunden! Jeder Tresor, den du öffnest, zeigt dir einen neuen Hinweis.",
-    locked: "Öffne deinen ersten Tresor, dann startet ein echter Fall!",
+    locked: "Schaffe deine erste Mission, dann startet ein echter Fall!",
+    firstClue: "Erster Hinweis: Öffne deinen ersten Tresor.",
     suspectsH: "Verdächtige", crossHint: "Tippe auf Verdächtige, um sie durchzustreichen.",
     cluesH: "Hinweise", nextClue: "Nächster Hinweis: Öffne deinen nächsten Tresor.", newClue: "Neuer Hinweis!",
     word: "Geheimwort:", show: "Zeigen", accuse: "Nenne den Dieb!", accuseH: "Wer hat die Zahlenmaschine?",
@@ -295,7 +297,7 @@ window.LTT.caseText = {
 // ---------- Story scenes: [who, line]. who = leo | poppy | bit | narr | a suspect id ----------
 window.LTT.scenes = {
   en: {
-    intro: [["narr", "The night before the Maths Fair. The Robot Lab."], ["poppy", "Leo, look! The glass case is empty!"], ["leo", "The Number Machine is gone!"], ["bit", "Beep… My sensors say: start at the train station."], ["leo", "Then let's go. Codebreakers, follow the path!"]],
+    intro: [["narr", "The night before the Maths Fair. The Robot Lab."], ["poppy", "Leo, look! The glass case is empty!"], ["leo", "The Number Machine is gone!"], ["bit", "Beep… The thief left clues all over town."], ["leo", "Every vault we open leads us to the next clue. Codebreakers, let's go!"]],
     station: [["narr", "The train station. Trains rush in and out."], ["poppy", "The station clock sees everything. Bit, can you read its memory?"], ["bit", "Beep boop… reading… Found something!"]],
     tower: [["narr", "Up the clock tower. 132 steps!"], ["leo", "Phew! From up here we can see the whole town."], ["bit", "Zoom… zoom… There is something on the lab door!"]],
     bakery: [["narr", "The bakery smells of warm buns."], ["bruno", "Me? A thief? I was busy baking all evening!"], ["poppy", "Can anyone prove that?"], ["bruno", "Ask my helpers!"]],
@@ -310,7 +312,7 @@ window.LTT.scenes = {
     ending: [["narr", "The library. Shelf number 64."], ["poppy", "Here it is! The Number Machine!"], ["lina", "Oh dear… You found it. I only wanted to sort my 10,000 books before the fair."], ["lina", "I was going to bring it back. I'm sorry."], ["leo", "Next time, just ask! The machine can help the fair AND the library."], ["bit", "Case closed! Beep boop!"]]
   },
   de: {
-    intro: [["narr", "Die Nacht vor dem Mathefest. Das Roboter-Labor."], ["poppy", "Leo, schau! Die Glasvitrine ist leer!"], ["leo", "Die Zahlenmaschine ist weg!"], ["bit", "Piep… Meine Sensoren sagen: Wir fangen am Bahnhof an."], ["leo", "Dann los. Codeknacker, folgt dem Weg!"]],
+    intro: [["narr", "Die Nacht vor dem Mathefest. Das Roboter-Labor."], ["poppy", "Leo, schau! Die Glasvitrine ist leer!"], ["leo", "Die Zahlenmaschine ist weg!"], ["bit", "Piep… Der Dieb hat in der ganzen Stadt Spuren hinterlassen."], ["leo", "Jeder Tresor, den wir öffnen, führt uns zum nächsten Hinweis. Codeknacker, los geht's!"]],
     station: [["narr", "Der Bahnhof. Züge fahren ein und aus."], ["poppy", "Die Bahnhofsuhr sieht alles. Bit, kannst du ihren Speicher lesen?"], ["bit", "Piep piep… lese… Ich habe etwas gefunden!"]],
     tower: [["narr", "Hoch auf den Uhrturm. 132 Stufen!"], ["leo", "Puh! Von hier oben sehen wir die ganze Stadt."], ["bit", "Zoom… zoom… An der Labortür ist etwas!"]],
     bakery: [["narr", "In der Bäckerei riecht es nach warmen Brötchen."], ["bruno", "Ich? Ein Dieb? Ich habe den ganzen Abend gebacken!"], ["poppy", "Kann das jemand bestätigen?"], ["bruno", "Fragt meine Helfer!"]],
