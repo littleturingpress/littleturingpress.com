@@ -487,6 +487,13 @@
     $("stats").innerHTML = `<span class="pill pill-rank">${esc(t("ranks")[r])}</span><span class="pill">${esc(t("weekPill", weekCount()))}</span>${bonus ? `<span class="pill">🏅 ${esc(t("bonusBadge"))}</span>` : ""}`;
   }
 
+  function nextRankText(r) {
+    const n = PATH.filter(isOpen).length, R = t("ranks");
+    if (r === 0) { const miss = [2, 5, 10].filter(v => !isOpen(v)); return t("nextRankOpen", R[1], miss); }
+    if (r === 1) return t("nextRankMore", R[2], 6 - n);
+    if (r === 2) return t("nextRankMore", R[3], 9 - n);
+    return BONUS.every(isOpen) ? t("rankAllDone") : t("rankTop");
+  }
   // ---------- mystery map (town map + case) ----------
   const C = () => (X.caseText[L] || X.caseText.en);
   const caseState = () => S.case || (S.case = { seen: 0, out: [], solved: false });
@@ -531,7 +538,7 @@
         <p class="note">${esc(CT.bonusNote)}</p></div>`;
     }
     $("vaultCard").innerHTML = `<h2>${esc(t("vaultsTitle"))}</h2><p class="small">${esc(t("vaultsSub"))}</p>
-      <div class="ranks">${t("ranks").map((x, i) => `<span class="${i <= r ? "got" : ""}">${esc(x)}</span>`).join("")}</div>
+      <p class="rankline">🏅 <b>${esc(t("ranks")[r])}</b> · ${esc(nextRankText(r))}</p>
       <div class="map"><img src="../assets/img/town-map.webp" width="1200" height="1600" alt="">${markers}</div>${caseHTML}`;
     $("vaultCard").querySelectorAll("[data-v]").forEach(b => b.onclick = () => openVault(+b.dataset.v));
     $("vaultCard").querySelectorAll("[data-sus]").forEach(b => b.onclick = () => { if (cs.solved) return; const id = b.dataset.sus; cs.out = cs.out.includes(id) ? cs.out.filter(x => x !== id) : cs.out.concat(id); save(); renderVaults(); });
@@ -658,6 +665,7 @@
     P.innerHTML = `<h2>${esc(t("parentsTitle"))}</h2>
       <div class="pgroup" style="border:0;margin-top:8px"><h3>${esc(t("progressH"))}</h3>
         <p class="small">${esc(t("rankNow", t("ranks")[rankIdx()]))} · ${esc(t("vaultsOpen", S.vaults.length))} · ${esc(t("weekPill", weekCount()))}</p>
+        <span class="lbl">${esc(t("ranksH"))}</span><ul class="ranklist">${t("ranks").map((x, i) => `<li class="${i <= rankIdx() ? "got" : ""}"><b>${esc(x)}</b> · ${esc(t("rankRules")[i])}</li>`).join("")}</ul>
         <span class="lbl">${esc(t("weakH"))}</span>
         <div class="weaklist">${weak.length ? weak.map(([a, b]) => `<span>${a}×${b}</span>`).join("") : `<span style="background:#e6f7ee;color:#11603a;font-family:Inter,sans-serif">${esc(t("none"))}</span>`}</div>
         <span class="lbl">${esc(t("gridH"))}</span><div class="mastery m12">${grid}</div>

@@ -325,3 +325,7 @@ textarea.code { width:100%; font-family:"Code",monospace; font-size:.75rem; bord
 .code-ans { font-family:"Code",monospace; color:var(--tang); }
 @media (max-width:520px) { .mk { width:34px; height:34px; font-size:.85rem; } .mk .mkbit { width:32px; height:32px; bottom:24px; } .suspects { grid-template-columns:1fr; } }
 .clues .link, .cword .link { margin-top:0; }
+.rankline { margin:4px 0 12px; font-size:.95rem; color:var(--muted); }
+.rankline b { color:var(--night); }
+.ranklist { margin:4px 0 0; padding-left:18px; font-size:.88rem; color:var(--muted); }
+.ranklist li.got b { color:var(--ok); }
