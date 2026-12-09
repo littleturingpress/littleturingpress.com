@@ -496,7 +496,13 @@
   }
   // ---------- mystery map (town map + case) ----------
   const C = () => (X.caseText[L] || X.caseText.en);
-  const caseState = () => S.case || (S.case = { seen: 0, out: [], solved: false });
+  function caseState() {
+    const cs = S.case || (S.case = { seen: 0, out: [], solved: false });
+    if (!Array.isArray(cs.sp)) cs.sp = X.places.slice(0, cs.seen || 0).map(p => p.id).concat(cs.bseen || []); // places whose story was played
+    return cs;
+  }
+  const played = id => caseState().sp.includes(id);
+  function markPlayed(id) { const cs = caseState(); if (!cs.sp.includes(id)) { cs.sp.push(id); save(); renderVaults(); } }
   function mainOrder() { // place i shows the i-th vault opened; the rest follow the kid's path
     const st = STARTS[S.set.start] || 0, path = PATH.slice(st).concat(PATH.slice(0, st));
     const opened = S.vaults.filter(v => PATH.includes(v));
@@ -510,17 +516,16 @@
   const nb = s => String(s).replace(/(\d) × (\d)/g, "$1\u00a0×\u00a0$2");
   function clueHTML(pl, n) {
     const [txt, word] = C().clues[pl.id];
-    return `<div class="clue"><span class="tag">🔍 ${n ? n + " · " : ""}${esc(C().places[pl.id])}</span>
+    return `<div class="clue"><div class="clue-top"><span class="tag">🔍 ${n ? n + " · " : ""}${esc(C().places[pl.id])}</span><button class="btn btn-ghost sbtn" data-replay="${pl.id}">${esc(UI().replay)}</button></div>
       <p>${esc(nb(txt))}</p><div class="cword"><span class="small">${esc(C().word)}</span> <span class="pigw">${[...word].map(c => pig(c, 22)).join("")}</span>
-      <button class="link" data-show="${esc(word)}">${esc(C().show)}</button></div>
-      <button class="link" data-replay="${pl.id}">${esc(UI().replay)}</button></div>`;
+      <button class="link" data-show="${esc(word)}">${esc(C().show)}</button></div></div>`;
   }
   function bindShow(root) { root.querySelectorAll("[data-show]").forEach(b => b.onclick = () => { b.outerHTML = `<b class="code-ans">${esc(b.dataset.show)}</b>`; }); }
 
   function renderVaults() {
     const cv = currentVault(), r = rankIdx(), order = mainOrder(), nOpen = cluesOpen(), cs = caseState(), CT = C();
     const mk = (pl, v, i, bonus) => {
-      const o = isOpen(v), now = v === cv, fresh = !bonus && o && i + 1 > cs.seen;
+      const o = isOpen(v), now = v === cv, fresh = o && !played(pl.id);
       return `<button class="mk${o ? " open" : now ? " now" : " lock"}${bonus ? " bonus" : ""}" style="left:${pl.x}%;top:${pl.y}%" data-v="${v}" aria-label="${esc(CT.places[pl.id])} · ${esc(t("vaultH", v))}">
         ${now ? `<img class="mkbit" src="${BIT}" alt="">` : ""}${v}${fresh ? '<span class="dot"></span>' : ""}${S.chase[v] && S.chase[v].w ? '<span class="flag">🏁</span>' : ""}</button>`;
     };
@@ -528,7 +533,7 @@
     let caseHTML;
     if (!nOpen) caseHTML = `<p class="small" style="margin-top:12px">🔍 ${esc(CT.locked)}</p>`;
     else {
-      const clues = X.places.slice(0, nOpen).map((pl, i) => `<li><button class="link" data-v="${order[i]}">${i + 1}. ${esc(CT.places[pl.id])}</button> ${esc(nb(CT.clues[pl.id][0]))}</li>`).join("");
+      const clues = X.places.slice(0, nOpen).map((pl, i) => `<li><button class="link" data-v="${order[i]}">${i + 1}. ${esc(CT.places[pl.id])}</button> ${played(pl.id) && cs.intro ? esc(nb(CT.clues[pl.id][0])) : `<button class="link newclue" data-v="${order[i]}">▶ ${esc(CT.newClue)}</button>`}</li>`).join("");
       caseHTML = `<div class="case"><h3>${cs.solved ? "✅ " : "🔍 "}${esc(CT.title)}</h3>
         ${cs.solved ? `<p><b>${esc(CT.solvedH)}</b> ${esc(CT.ending)}</p>` : `<p class="small">${esc(CT.intro)}</p>`}
         ${!cs.intro ? `<div class="row" style="justify-content:flex-start;margin:4px 0 10px"><button class="btn btn-big" id="storyStart">${esc(UI().start)}</button></div>`
@@ -546,7 +551,7 @@
     $("vaultCard").querySelectorAll("[data-v]").forEach(b => b.onclick = () => openVault(+b.dataset.v));
     $("vaultCard").querySelectorAll("[data-sus]").forEach(b => b.onclick = () => { if (cs.solved) return; const id = b.dataset.sus; cs.out = cs.out.includes(id) ? cs.out.filter(x => x !== id) : cs.out.concat(id); save(); renderVaults(); });
     const ac = $("accuse"); if (ac) ac.onclick = accuse;
-    const ss = $("storyStart"); if (ss) ss.onclick = () => { cs.intro = true; save(); playScene("intro", () => renderVaults()); };
+    const ss = $("storyStart"); if (ss) ss.onclick = () => { const first = order.slice(0, nOpen).find((v, i) => !played(X.places[i].id)); if (first) openVault(first); else playScene("intro", () => { cs.intro = true; save(); renderVaults(); }); };
     const sr = $("storyReplay"); if (sr) sr.onclick = () => playScene(cs.solved ? "ending" : "intro");
   }
   // ---------- story scenes (tap through, characters + speech bubbles) ----------
@@ -602,15 +607,14 @@
   function openVault(v, noStory) {
     const o = isOpen(v), co = chaseOk(v), P = placeOf(v), cs = caseState();
     if (!noStory && P.place && P.unlocked) {
-      const key = P.place.id, bseen = cs.bseen || [], isNew = P.bonus ? !bseen.includes(key) : P.idx + 1 > cs.seen;
-      const go = () => playScene(key, () => openVault(v, true), UI().clue);
-      if (P.bonus && isNew) { cs.bseen = bseen.concat(key); save(); }
-      if (!cs.intro && !P.bonus) { cs.intro = true; save(); playScene("intro", go); return; }
+      const key = P.place.id, isNew = !played(key);
+      const go = () => playScene(key, () => { markPlayed(key); openVault(v, true); }, UI().clue);
+      if (!cs.intro && !P.bonus) { playScene("intro", () => { cs.intro = true; save(); go(); }); return; }
       if (isNew) { go(); return; }
     }
     let top = "";
     if (P.place) {
-      if (P.unlocked) { top = clueHTML(P.place, P.bonus ? 0 : P.idx + 1); if (!P.bonus && P.idx + 1 > cs.seen) { cs.seen = P.idx + 1; save(); renderVaults(); } }
+      if (P.unlocked && played(P.place.id)) top = clueHTML(P.place, P.bonus ? 0 : P.idx + 1);
     }
     const title = P.place ? `${C().places[P.place.id]} · ${v} ×` : t("vaultH", v);
     const cells = Array.from({ length: 10 }, (_, i) => { const l = lvl(v, i + 1); return `<div class="${l ? "s" + l : ""}" title="${v} × ${i + 1} = ${v * (i + 1)}">${i + 1}</div>`; }).join("");
