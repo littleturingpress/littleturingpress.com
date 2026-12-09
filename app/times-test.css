@@ -376,3 +376,16 @@ body.fresh .tabs, body.fresh #stats, body.fresh #vaultCard, body.fresh #weekCard
 .choices button:hover:not(:disabled) { border-color:var(--night); }
 .choices button.right { background:#e6f7ee; border-color:var(--ok); color:#11603a; }
 .choices button.wrong { background:#ffe8d9; border-color:var(--tang); color:#8a3a00; }
+/* wrong answer: a short "glitch" (about half a second), then it stays orange */
+@keyframes glitchOnce {
+  0%   { transform:translateX(0); text-shadow:none; filter:none; }
+  12%  { transform:translateX(-5px) skewX(-6deg); text-shadow:3px 0 #ff4d8d,-3px 0 var(--cyan); filter:hue-rotate(40deg); }
+  25%  { transform:translateX(4px); text-shadow:-3px 0 #ff4d8d,3px 0 var(--cyan); clip-path:inset(10% 0 35% 0); }
+  38%  { transform:translateX(-3px) skewX(4deg); text-shadow:2px 0 #ff4d8d,-2px 0 var(--cyan); clip-path:inset(45% 0 5% 0); }
+  52%  { transform:translateX(2px); text-shadow:none; clip-path:none; filter:none; }
+  66%  { transform:translateX(-1px); }
+  100% { transform:none; text-shadow:none; clip-path:none; filter:none; }
+}
+.choices button.wrong, #game .slot.wrong { animation:glitchOnce .5s steps(1,end) 1; }
+#game .flash.shake { animation:none; } /* the glitch replaces the old card shake */
+@media (prefers-reduced-motion: reduce) { .choices button.wrong, #game .slot.wrong { animation:none; } }
