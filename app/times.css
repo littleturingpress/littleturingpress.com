@@ -355,3 +355,4 @@ textarea.code { width:100%; font-family:"Code",monospace; font-size:.75rem; bord
 .clue-top .tag { margin-bottom:0; }
 .clue .sbtn { min-height:36px; padding:6px 12px; font-size:.85rem; background:#fff; }
 .clues .newclue { color:#c2185b; font-weight:700; }
+.sbtn { min-height:36px; padding:6px 12px; font-size:.85rem; background:#fff; }
