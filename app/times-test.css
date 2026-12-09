@@ -389,3 +389,20 @@ body.fresh .tabs, body.fresh #stats, body.fresh #vaultCard, body.fresh #weekCard
 .choices button.wrong, #game .slot.wrong { animation:glitchOnce .5s steps(1,end) 1; }
 #game .flash.shake { animation:none; } /* the glitch replaces the old card shake */
 @media (prefers-reduced-motion: reduce) { .choices button.wrong, #game .slot.wrong { animation:none; } }
+/* celebrations */
+.burst { position:fixed; z-index:40; pointer-events:none; width:0; height:0; }
+.burst i { position:absolute; left:0; top:0; font-style:normal; line-height:1; transform:translate(-50%,-50%) scale(.4); opacity:0; animation:starfly .65s ease-out forwards; text-shadow:0 0 6px rgba(255,210,63,.7); }
+@keyframes starfly { 0% { opacity:1; transform:translate(-50%,-50%) scale(.4) rotate(0); } 70% { opacity:1; } 100% { opacity:0; transform:translate(calc(-50% + var(--dx)), calc(-50% + var(--dy))) scale(1) rotate(160deg); } }
+.choices button.right, #game .slot.right { animation:popRight .35s ease; }
+@keyframes popRight { 0% { transform:scale(1); } 45% { transform:scale(1.12); } 100% { transform:scale(1); } }
+#bit img.hop { animation:bitHop .45s ease; }
+#bit img.spin { animation:bitSpin .7s ease; }
+@keyframes bitHop { 0%,100% { transform:translateY(0); } 40% { transform:translateY(-12px) rotate(-6deg); } 70% { transform:translateY(-4px) rotate(4deg); } }
+@keyframes bitSpin { 0% { transform:rotate(0) scale(1); } 50% { transform:rotate(200deg) scale(1.2); } 100% { transform:rotate(360deg) scale(1); } }
+.perfect { font-family:"Inter Display"; font-weight:900; font-size:1.5rem; color:var(--signal); margin-bottom:4px; animation:perfectIn .6s ease; }
+@keyframes perfectIn { 0% { transform:scale(.4); opacity:0; } 60% { transform:scale(1.15); opacity:1; } 100% { transform:scale(1); } }
+@media (prefers-reduced-motion: reduce) { .choices button.right, #game .slot.right, #bit img.hop, #bit img.spin, .perfect { animation:none; } }
+/* end screen grows with its content (perfect banner, sticker, missed facts) */
+#game .scene.end-scene { height:auto !important; perspective:none; }
+#game .end-scene .flash { position:relative; height:auto; transform:none; }
+#game .end-scene .face { position:relative; inset:auto; height:auto; min-height:clamp(170px,40vw,230px); padding:18px 14px; }

@@ -300,7 +300,7 @@
       ctl = `<div class="row"><button class="btn btn-big" id="introBtn">${esc(t("introBtn"))}</button></div>`;
     } else if (c.type === "glitch") {
       face = `<div><span class="tag glitch">${esc(t("tagGlitch"))}</span><div class="q glitchy">${c.a}<i> × </i>${c.b}<i> = </i>${c.shown}</div><p class="small">${esc(t("glitchQ"))}</p></div>`;
-      ctl = `<div class="tf"><button data-tf="1"${dis}>${esc(t("rightBtn"))}</button><button class="bad" data-tf="0"${dis}>${esc(t("glitchBtn"))}</button></div>`;
+      ctl = `<div class="tf"><button data-tf="1" class="${fb && G.tfPick === "1" ? "picked" : ""}"${dis}>${esc(t("rightBtn"))}</button><button class="bad${fb && G.tfPick === "0" ? " picked" : ""}" data-tf="0"${dis}>${esc(t("glitchBtn"))}</button></div>`;
     } else if (c.type === "choice") {
       const slot = fb ? `<span class="slot ${fb.ok ? "right" : "wrong"}">${c.a * c.b}</span>` : `<span class="slot">?</span>`;
       face = `<div><span class="tag${c.isNew ? " new" : ""}">${esc(t("tagChoice"))}</span><div class="q">${c.a}<i> × </i>${c.b}</div>${slot}</div>`;
@@ -327,12 +327,13 @@
     G.msg.just = -1;
     if (!fb && !G.cardT0) G.cardT0 = Date.now();
     bindCard();
+    if (fb && fb.ok && !fb.fx) { fb.fx = true; cheer(G.streak); }
   }
 
   function bindCard() {
     const box = $("game");
     const pad = $("pad"); if (pad) pad.onclick = e => { const b = e.target.closest("button"); if (!b) return; if (b.dataset.d) typeDigit(b.dataset.d); else if (b.dataset.a === "del") del(); else submit(); };
-    box.querySelectorAll("[data-tf]").forEach(b => b.onclick = () => answerTF(b.dataset.tf === "1"));
+    box.querySelectorAll("[data-tf]").forEach(b => b.onclick = () => { G.tfPick = b.dataset.tf; answerTF(b.dataset.tf === "1"); });
     box.querySelectorAll("[data-ch]").forEach(b => b.onclick = () => answerChoice(+b.dataset.ch));
     const ib = $("introBtn"); if (ib) ib.onclick = nextCard;
     const fl = $("flipBtn"); if (fl) fl.onclick = flip;
@@ -409,20 +410,24 @@
     G.done = true; tickTime();
     const n = answerable(), pct = G.score / Math.max(1, n);
     G.stars = pct >= .95 ? 3 : pct >= .8 ? 2 : pct >= .5 ? 1 : 0;
+    G.perfect = G.kind === "mission" && G.missed.length === 0 && G.score === n && n > 0;
+    if (G.perfect) { S.perfect = (S.perfect || 0) + 1; save(); }
     if (G.kind === "mission") { const d = dayRec(); G.sticker = d.m === 0; d.m++; S.started = true; save(); }
     G.newVaults = checkVaults();
-    say(pct >= .8 ? t("endGreat") : pct >= .5 ? t("endGood") : t("endTry"), pct >= .5 ? "happy" : "");
+    say(G.perfect ? t("perfectBit") : pct >= .8 ? t("endGreat") : pct >= .5 ? t("endGood") : t("endTry"), pct >= .5 ? "happy" : "");
     renderAll();
-    if (pct >= .8 || G.newVaults.length) confetti();
+    if (G.perfect) bigCelebration();
+    else { if (G.newVaults.length) confetti(); setTimeout(() => { const st = document.querySelector("#game .stars"); if (st && G.stars) burst(st, 10, 1); }, 150); }
     const cs = caseState();
-    if (G.kind === "mission" && !cs.intro) setTimeout(() => { if (!$("modal")) playScene("intro", () => { cs.intro = true; save(); renderVaults(); }); }, 1400);
+    if (G.kind === "mission" && !cs.intro) setTimeout(() => { if (!$("modal")) playScene("intro", () => { cs.intro = true; save(); renderVaults(); }); }, G.perfect ? 3600 : 1800);
   }
   function endHTML() {
     const uniq = [...new Map(G.missed.map(m => [fk(...m), m])).values()];
     const st = STICKERS[(new Date().getDay() + 6) % 7];
     return `<div class="card-top"><span class="tagline">${esc(G.kind === "mission" ? t("missionTitle") : t("freeTitle"))}</span></div>
       ${msgHTML()}
-      <div class="scene"><div class="flash"><div class="face front"><div class="end">
+      <div class="scene end-scene"><div class="flash"><div class="face front"><div class="end">
+        ${G.perfect ? `<div class="perfect">${esc(t("perfectTitle"))}</div>` : ""}
         <div class="stars">${"★".repeat(G.stars)}${"☆".repeat(3 - G.stars)}</div>
         <h2>${esc(t("endTitle", G.score, answerable()))}</h2>
         ${G.sticker ? `<div class="sticker">${st}</div><p>${esc(t("stickerGot"))}</p>` : ""}
@@ -530,6 +535,7 @@
     if (ok) { G.bit += 10; G.say = { text: pickOne(t("okLines")), mood: "happy" }; }
     else { G.cards.push(makeCard(c.a, c.b, "ask")); G.say = { text: t("wrongLine", c.a, c.b, c.a * c.b), mood: "sad" }; }
     G.fb = { ok }; renderChase();
+    if (ok) burst(document.querySelector("#game .slot.right") || $("bitR"), 7, 1);
     if (G.bit >= 100) { endChase(true); return; }
     setTimeout(() => { if (!G || G.tok !== tok || G.state !== "run") return; G.i++; G.typed = ""; G.fb = null; G.cardT0 = Date.now(); renderChase(); }, ok ? 300 : 1300);
   }
@@ -839,6 +845,37 @@
     }
     const a = document.createElement("a"); a.href = URL.createObjectURL(file); a.download = name; document.body.appendChild(a); a.click();
     setTimeout(() => { URL.revokeObjectURL(a.href); a.remove(); }, 1000);
+  }
+
+  // ---------- small celebrations: star bursts, Bit hops, streaks ----------
+  const calm = () => matchMedia("(prefers-reduced-motion: reduce)").matches;
+  const STAR_COL = ["#ffd23f", "#ffe680", "#4cc9f0", "#ff8c42"];
+  function burst(el, n, scale, x0, y0) {
+    if (calm() || !el) return;
+    const r = el.getBoundingClientRect(), cx = x0 !== undefined ? x0 : r.left + r.width / 2, cy = y0 !== undefined ? y0 : r.top + r.height / 2;
+    const box = document.createElement("div"); box.className = "burst"; box.style.left = cx + "px"; box.style.top = cy + "px";
+    for (let i = 0; i < n; i++) {
+      const a = (i / n) * Math.PI * 2 + Math.random() * .4, d = (38 + Math.random() * 30) * scale;
+      box.insertAdjacentHTML("beforeend", `<i style="--dx:${Math.cos(a) * d}px;--dy:${Math.sin(a) * d}px;color:${STAR_COL[i % 4]};font-size:${(12 + Math.random() * 8) * Math.min(1.6, scale)}px;animation-delay:${Math.random() * 60}ms">★</i>`);
+    }
+    document.body.appendChild(box); setTimeout(() => box.remove(), 800);
+  }
+  function bitMove(cls) { const b = document.querySelector("#bit img"); if (!b || calm()) return; b.classList.remove("hop", "spin"); void b.offsetWidth; b.classList.add(cls); }
+  function cheer(streak) {
+    const el = document.querySelector("#game .choices button.right, #game .slot.right, #game .tf button.picked") || document.querySelector("#game .q");
+    if (streak > 0 && streak % 10 === 0) { // mini firework
+      const card = document.querySelector("#game .scene") || el, r = card.getBoundingClientRect();
+      [0, 160, 320].forEach((ms, k) => setTimeout(() => burst(card, 14, 1.3, r.left + r.width * (.25 + .25 * k), r.top + r.height * (.3 + .2 * (k % 2))), ms));
+      bitMove("spin");
+    } else if (streak > 0 && streak % 5 === 0) { burst(el, 18, 1.6); bitMove("spin"); }
+    else if (streak >= 3) { burst(el, 12, 1.25); bitMove("hop"); }
+    else { burst(el, 7, 1); bitMove("hop"); }
+  }
+  function bigCelebration() {
+    confetti(); setTimeout(confetti, 700);
+    const card = document.querySelector("#game .end") || $("game");
+    [0, 250, 500, 750].forEach(ms => setTimeout(() => { const r = card.getBoundingClientRect(); burst(card, 16, 1.6, r.left + Math.random() * r.width, r.top + Math.random() * Math.min(r.height, 260)); }, ms));
+    setTimeout(() => bitMove("spin"), 200);
   }
 
   // ---------- confetti ----------
