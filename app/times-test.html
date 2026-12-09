@@ -1,0 +1,81 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>TEST · Times Tables (new first visit)</title>
+<meta name="description" content="Times tables with Bit: a 5-minute daily mission, vaults to open, Bug Chase and certificates. For kids aged 7–11. No ads, no accounts, progress stays on your device.">
+<meta name="robots" content="noindex, nofollow">
+<meta name="theme-color" content="#081230">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icons/icon-192.png" type="image/png">
+<link rel="apple-touch-icon" href="icons/icon-180.png">
+<link rel="stylesheet" href="times-test.css?v=1">
+</head>
+<body>
+<header class="topbar">
+  <a class="logo" href="./#/today"><span class="logo-mark" aria-hidden="true">01</span><span>Code<b>breakers</b></span></a>
+  <div class="top-r"><span class="by">by Little Turing Press</span><button class="menu-btn" type="button" aria-expanded="false" aria-controls="app-menu" aria-label="Menu"><span></span><span></span><span></span></button></div>
+  <nav class="app-menu" id="app-menu" aria-label="Menu">
+    <a href="./#/today">Today's puzzles</a>
+    <a href="./#/lab">Code Lab</a>
+    <a href="times.html">Times tables</a>
+    <a href="./#/learn">Learn</a>
+    <a href="./#/mysteries">Mini mysteries</a>
+    <a href="./#/books">Books</a>
+    <a class="out" href="../">Little Turing Press website</a>
+    <a class="out" href="../#parents">Parents &amp; teachers</a>
+  </nav>
+</header>
+
+<main class="view">
+  <a class="back" href="./#/today" data-t="back">← Back to the app</a>
+  <div class="hello">
+    <img src="../assets/img/bit.webp" width="82" height="82" alt="">
+    <div style="flex:1">
+      <div class="hello-top"><h1 data-t="title">Times Tables</h1>
+        <div class="seg sm lang" role="group" aria-label="Language"><button data-lang="en">EN</button><button data-lang="de">DE</button></div></div>
+      <p class="stats" id="stats"></p>
+    </div>
+  </div>
+
+  <div class="seg tabs" role="tablist" aria-label="Sections"><button role="tab" data-tab="mission" data-t="tabMission">Mission</button><button role="tab" data-tab="practice" data-t="tabPractice">Practice</button><button role="tab" data-tab="parents" data-t="tabParents">Parents</button></div>
+
+  <section class="card" id="game" aria-live="polite" data-in="mission practice"></section>
+
+  <section class="card" id="vaultCard" data-in="mission"></section>
+  <section class="card" id="weekCard" data-in="mission"></section>
+  <section class="card" id="freeCard" data-in="practice"></section>
+  <section class="card" id="parents" data-in="parents"></section>
+
+  <a class="card promo" href="./#/books" data-in="mission practice">
+    <img src="../assets/img/cover.webp" width="90" height="135" alt="">
+    <div><span class="tagline" data-t="bookTag">The book</span><h3>The Little Turing Codebreakers &amp; The Glitching Robot</h3><p data-t="bookText">More codes, puzzles and a mystery with Leo, Poppy and Bit.</p></div>
+  </a>
+  <p class="privacy" data-t="privacy">No ads. No accounts. Your child's progress stays on this device.</p>
+</main>
+
+<nav class="tabbar" aria-label="Main">
+  <a href="./#/today"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3.5" y="5" width="17" height="15" rx="2.5"/><path d="M3.5 10h17M8 3v4M16 3v4"/><path d="M9 14.5l2 2 4-4"/></svg><span>Today</span></a>
+  <a href="./#/lab"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="8.5"/><circle cx="12" cy="12" r="3"/><path d="M12 3.5v3M20.5 12h-3M12 20.5v-3M3.5 12h3"/></svg><span>Code Lab</span></a>
+  <a href="./#/learn"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 18h6M10 21h4"/><path d="M12 3a6 6 0 0 0-3.5 10.9c.6.5 1 1.2 1 2.1h5c0-.9.4-1.6 1-2.1A6 6 0 0 0 12 3z"/></svg><span>Learn</span></a>
+  <a href="./#/mysteries"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6"/><path d="M15 15l5.5 5.5"/></svg><span>Mysteries</span></a>
+  <a href="./#/books"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 5.5C6.5 4.5 9.5 4.5 12 6c2.5-1.5 5.5-1.5 8-.5V19c-2.5-1-5.5-1-8 .5-2.5-1.5-5.5-1.5-8-.5z"/><path d="M12 6v13.5"/></svg><span>Books</span></a>
+</nav>
+
+<script>
+(function () {
+  var btn = document.querySelector(".menu-btn"), nav = document.getElementById("app-menu");
+  if (!btn || !nav) return;
+  function set(open) { nav.classList.toggle("open", open); btn.setAttribute("aria-expanded", open); }
+  btn.addEventListener("click", function () { set(btn.getAttribute("aria-expanded") !== "true"); });
+  nav.addEventListener("click", function (e) { if (e.target.closest("a")) set(false); });
+  document.addEventListener("click", function (e) { if (!e.target.closest(".topbar")) set(false); });
+  document.addEventListener("keydown", function (e) { if (e.key === "Escape") set(false); });
+})();
+</script>
+<script src="times-text-test.js?v=1"></script>
+<script src="times-test.js?v=1"></script>
+<script data-goatcounter="https://littleturingpress.goatcounter.com/count" async src="//gc.zgo.at/count.js"></script>
+</body>
+</html>
