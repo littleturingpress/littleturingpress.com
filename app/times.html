@@ -38,14 +38,16 @@
     </div>
   </div>
 
-  <section class="card" id="game" aria-live="polite"></section>
+  <div class="seg tabs" role="tablist" aria-label="Sections"><button role="tab" data-tab="mission" data-t="tabMission">Mission</button><button role="tab" data-tab="practice" data-t="tabPractice">Practice</button><button role="tab" data-tab="parents" data-t="tabParents">Parents</button></div>
 
-  <section class="card" id="vaultCard"></section>
-  <section class="card" id="weekCard"></section>
-  <section class="card" id="freeCard"></section>
-  <details class="card" id="parents"></details>
+  <section class="card" id="game" aria-live="polite" data-in="mission practice"></section>
 
-  <a class="card promo" href="./#/books">
+  <section class="card" id="vaultCard" data-in="mission"></section>
+  <section class="card" id="weekCard" data-in="mission"></section>
+  <section class="card" id="freeCard" data-in="practice"></section>
+  <section class="card" id="parents" data-in="parents"></section>
+
+  <a class="card promo" href="./#/books" data-in="mission practice">
     <img src="../assets/img/cover.webp" width="90" height="135" alt="">
     <div><span class="tagline" data-t="bookTag">The book</span><h3>The Little Turing Codebreakers &amp; The Glitching Robot</h3><p data-t="bookText">More codes, puzzles and a mystery with Leo, Poppy and Bit.</p></div>
   </a>
