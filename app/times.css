@@ -351,3 +351,7 @@ textarea.code { width:100%; font-family:"Code",monospace; font-size:.75rem; bord
 @keyframes slideR { from { transform:translateX(50px); opacity:0; } to { transform:none; opacity:1; } }
 @keyframes popIn { from { transform:scale(.92); opacity:0; } to { transform:none; opacity:1; } }
 @media (prefers-reduced-motion: reduce) { .fig, .sb, .narr { animation:none; } }
+.clue-top { display:flex; justify-content:space-between; align-items:center; gap:8px; }
+.clue-top .tag { margin-bottom:0; }
+.clue .sbtn { min-height:36px; padding:6px 12px; font-size:.85rem; background:#fff; }
+.clues .newclue { color:#c2185b; font-weight:700; }
