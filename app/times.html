@@ -9,7 +9,7 @@
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" href="icons/icon-192.png" type="image/png">
 <link rel="apple-touch-icon" href="icons/icon-180.png">
-<link rel="stylesheet" href="times.css?v=1">
+<link rel="stylesheet" href="times.css?v=2">
 </head>
 <body>
 <header class="topbar">
@@ -33,21 +33,18 @@
     <img src="../assets/img/bit.webp" width="82" height="82" alt="">
     <div style="flex:1">
       <div class="hello-top"><h1 data-t="title">Times Tables</h1>
-        <div class="seg sm lang" role="group" aria-label="Language"><button data-lang="en">EN</button><button data-lang="de">DE</button></div></div>
+        <button class="gear" id="gearBtn" type="button" aria-label="Parents &amp; settings" title="Parents &amp; settings">⚙️</button></div>
       <p class="stats" id="stats"></p>
     </div>
   </div>
 
-  <div class="seg tabs" role="tablist" aria-label="Sections"><button role="tab" data-tab="mission" data-t="tabMission">Mission</button><button role="tab" data-tab="practice" data-t="tabPractice">Practice</button><button role="tab" data-tab="parents" data-t="tabParents">Parents</button></div>
 
-  <section class="card" id="game" aria-live="polite" data-in="mission practice"></section>
+  <section class="card" id="game" aria-live="polite"></section>
 
-  <section class="card" id="vaultCard" data-in="mission"></section>
-  <section class="card" id="weekCard" data-in="mission"></section>
-  <section class="card" id="freeCard" data-in="practice"></section>
-  <section class="card" id="parents" data-in="parents"></section>
+  <section class="card" id="vaultCard"></section>
+  <section class="card" id="weekCard"></section>
 
-  <a class="card promo" href="./#/books" data-in="mission practice">
+  <a class="card promo" href="./#/books">
     <img src="../assets/img/cover.webp" width="90" height="135" alt="">
     <div><span class="tagline" data-t="bookTag">The book</span><h3>The Little Turing Codebreakers &amp; The Glitching Robot</h3><p data-t="bookText">More codes, puzzles and a mystery with Leo, Poppy and Bit.</p></div>
   </a>
@@ -73,8 +70,8 @@
   document.addEventListener("keydown", function (e) { if (e.key === "Escape") set(false); });
 })();
 </script>
-<script src="times-text.js?v=1"></script>
-<script src="times.js?v=1"></script>
+<script src="times-text.js?v=2"></script>
+<script src="times.js?v=2"></script>
 <script data-goatcounter="https://littleturingpress.goatcounter.com/count" async src="//gc.zgo.at/count.js"></script>
 </body>
 </html>

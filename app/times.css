@@ -358,3 +358,51 @@ textarea.code { width:100%; font-family:"Code",monospace; font-size:.75rem; bord
 .sbtn { min-height:36px; padding:6px 12px; font-size:.85rem; background:#fff; }
 .sus .sav { width:56px; height:56px; flex:none; border-radius:50%; object-fit:cover; object-position:top; background:#dfe7f6; border:2px solid #fff; box-shadow:0 1px 3px rgba(8,18,48,.2); }
 .sus.out .sav { filter:grayscale(1); }
+/* first visit */
+body.fresh .tabs, body.fresh #stats, body.fresh #vaultCard, body.fresh #weekCard, body.fresh #freeCard, body.fresh #parents { display:none !important; }
+.firstrun { padding:18px 0 10px; }
+.firstrun h2 { font-size:1.7rem; }
+.firstp { font-size:1.1rem; max-width:340px; margin:6px auto 16px; color:var(--text) !important; }
+.langpick { display:flex; flex-direction:column; gap:12px; max-width:300px; margin:14px auto 0; }
+.langpick .btn-big { width:100%; }
+/* option A: one path for kids, a gear for grown-ups */
+.hello-top { align-items:center; }
+.gear { margin-left:auto; font-size:1.35rem; width:44px; height:44px; border-radius:50%; border:2px solid var(--line); background:#fff; cursor:pointer; display:grid; place-items:center; padding:0; flex:none; }
+.gear:hover { border-color:var(--night); }
+#parents .setrow .seg button { white-space:nowrap; }
+/* answer options */
+.choices { display:grid; grid-template-columns:1fr 1fr; gap:10px; max-width:380px; margin:14px auto 0; }
+.choices button { font:700 1.6rem "Code",monospace; min-height:66px; border:2px solid #c5d0e6; border-radius:14px; background:#fff; color:var(--night); cursor:pointer; }
+.choices button:hover:not(:disabled) { border-color:var(--night); }
+.choices button.right { background:#e6f7ee; border-color:var(--ok); color:#11603a; }
+.choices button.wrong { background:#ffe8d9; border-color:var(--tang); color:#8a3a00; }
+/* wrong answer: a short "glitch" (about half a second), then it stays orange */
+@keyframes glitchOnce {
+  0%   { transform:translateX(0); text-shadow:none; filter:none; }
+  12%  { transform:translateX(-5px) skewX(-6deg); text-shadow:3px 0 #ff4d8d,-3px 0 var(--cyan); filter:hue-rotate(40deg); }
+  25%  { transform:translateX(4px); text-shadow:-3px 0 #ff4d8d,3px 0 var(--cyan); clip-path:inset(10% 0 35% 0); }
+  38%  { transform:translateX(-3px) skewX(4deg); text-shadow:2px 0 #ff4d8d,-2px 0 var(--cyan); clip-path:inset(45% 0 5% 0); }
+  52%  { transform:translateX(2px); text-shadow:none; clip-path:none; filter:none; }
+  66%  { transform:translateX(-1px); }
+  100% { transform:none; text-shadow:none; clip-path:none; filter:none; }
+}
+.choices button.wrong, #game .slot.wrong { animation:glitchOnce .5s steps(1,end) 1; }
+#game .flash.shake { animation:none; } /* the glitch replaces the old card shake */
+@media (prefers-reduced-motion: reduce) { .choices button.wrong, #game .slot.wrong { animation:none; } }
+/* celebrations */
+.burst { position:fixed; z-index:40; pointer-events:none; width:0; height:0; }
+.burst i { position:absolute; left:0; top:0; font-style:normal; line-height:1; transform:translate(-50%,-50%) scale(.4); opacity:0; animation:starfly .65s ease-out forwards; text-shadow:0 0 6px rgba(255,210,63,.7); }
+@keyframes starfly { 0% { opacity:1; transform:translate(-50%,-50%) scale(.4) rotate(0); } 70% { opacity:1; } 100% { opacity:0; transform:translate(calc(-50% + var(--dx)), calc(-50% + var(--dy))) scale(1) rotate(160deg); } }
+.choices button.right, #game .slot.right { animation:popRight .35s ease; }
+@keyframes popRight { 0% { transform:scale(1); } 45% { transform:scale(1.12); } 100% { transform:scale(1); } }
+#bit img.hop { animation:bitHop .45s ease; }
+#bit img.spin { animation:bitSpin .7s ease; }
+@keyframes bitHop { 0%,100% { transform:translateY(0); } 40% { transform:translateY(-12px) rotate(-6deg); } 70% { transform:translateY(-4px) rotate(4deg); } }
+@keyframes bitSpin { 0% { transform:rotate(0) scale(1); } 50% { transform:rotate(200deg) scale(1.2); } 100% { transform:rotate(360deg) scale(1); } }
+.perfect { font-family:"Inter Display"; font-weight:900; font-size:1.5rem; color:var(--signal); margin-bottom:4px; animation:perfectIn .6s ease; }
+@keyframes perfectIn { 0% { transform:scale(.4); opacity:0; } 60% { transform:scale(1.15); opacity:1; } 100% { transform:scale(1); } }
+@media (prefers-reduced-motion: reduce) { .choices button.right, #game .slot.right, #bit img.hop, #bit img.spin, .perfect { animation:none; } }
+/* end screen grows with its content (perfect banner, sticker, missed facts) */
+#game .scene.end-scene { height:auto !important; perspective:none; }
+#game .end-scene .flash { position:relative; height:auto; transform:none; }
+#game .end-scene .face { position:relative; inset:auto; height:auto; min-height:clamp(170px,40vw,230px); padding:18px 14px; }
