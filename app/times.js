@@ -10,7 +10,7 @@
 
   // ---------- saved data (this device only) ----------
   const KEY = "lt-times-v2";
-  const fresh = () => ({ v: 2, lang: null, f: {}, vaults: [], grid: {}, chase: {}, days: {}, bonus: 0,
+  const fresh = () => ({ v: 2, lang: null, f: {}, vaults: [], grid: {}, chase: {}, days: {}, bonus: 0, case: { seen: 0, out: [], solved: false },
     set: { limit: 10, speed: true, start: 0 }, free: { tables: [2, 3, 4, 5, 10], len: 20, maxB: 10, mode: "quiz" }, bag: {} });
   function normalize(s) {
     const d = fresh();
@@ -378,7 +378,7 @@
       </div></div></div></div>
       ${sayHTML()}
       ${G.learned && G.learned.length ? `<p class="small" style="margin-top:8px"><b>${esc(t("learnedLbl"))}</b> ${G.learned.map(([a, b]) => `${a} × ${b} = ${a * b}`).join(" · ")}</p>` : ""}
-      ${G.newVaults.map(v => `<button class="reward" data-vault="${v}" style="width:100%;margin-top:10px"><span class="ri">🔓</span><span><b>${esc(t("vaultOpened", v))}</b><small>${esc(t("gridBtn"))} · ${esc(t("certBtn"))}${chaseOk(v) ? " · " + esc(t("chaseBtn")) : ""}</small></span></button>`).join("")}
+      ${G.newVaults.map(v => `<button class="reward" data-vault="${v}" style="width:100%;margin-top:10px"><span class="ri">🔓</span><span><b>${esc(t("vaultOpened", v))}</b><small>${PATH.includes(v) ? "🔍 " + esc(C().newClue) + " · " : ""}${esc(t("gridBtn"))} · ${esc(t("certBtn"))}${chaseOk(v) ? " · " + esc(t("chaseBtn")) : ""}</small></span></button>`).join("")}
       <div class="row">${uniq.length ? `<button class="btn btn-ghost" id="redoBtn">${esc(t("btnMistakes"))}</button>` : ""}<button class="btn" id="againRound">${esc(G.kind === "mission" ? t("missionAgain") : t("btnAgain"))}</button></div>`;
   }
   function bindEnd() {
@@ -487,20 +487,65 @@
     $("stats").innerHTML = `<span class="pill pill-rank">${esc(t("ranks")[r])}</span><span class="pill">${esc(t("weekPill", weekCount()))}</span>${bonus ? `<span class="pill">🏅 ${esc(t("bonusBadge"))}</span>` : ""}`;
   }
 
-  // ---------- vault map ----------
+  // ---------- mystery map (town map + case) ----------
+  const C = () => (X.caseText[L] || X.caseText.en);
+  const caseState = () => S.case || (S.case = { seen: 0, out: [], solved: false });
+  function mainOrder() { // place i shows the i-th vault opened; the rest follow the kid's path
+    const st = STARTS[S.set.start] || 0, path = PATH.slice(st).concat(PATH.slice(0, st));
+    const opened = S.vaults.filter(v => PATH.includes(v));
+    return opened.concat(path.filter(v => !opened.includes(v)));
+  }
+  const cluesOpen = () => S.vaults.filter(v => PATH.includes(v)).length;
+  function placeOf(v) {
+    const b = X.bonusPlaces.find(p => p.v === v); if (b) return { place: b, bonus: true, unlocked: isOpen(v) };
+    const i = mainOrder().indexOf(v); return { place: X.places[i], idx: i, unlocked: i < cluesOpen() };
+  }
+  const nb = s => String(s).replace(/(\d) × (\d)/g, "$1\u00a0×\u00a0$2");
+  function clueHTML(pl, n) {
+    const [txt, word] = C().clues[pl.id];
+    return `<div class="clue"><span class="tag">🔍 ${n ? n + " · " : ""}${esc(C().places[pl.id])}</span>
+      <p>${esc(nb(txt))}</p><div class="cword"><span class="small">${esc(C().word)}</span> <span class="pigw">${[...word].map(c => pig(c, 22)).join("")}</span>
+      <button class="link" data-show="${esc(word)}">${esc(C().show)}</button></div></div>`;
+  }
+  function bindShow(root) { root.querySelectorAll("[data-show]").forEach(b => b.onclick = () => { b.outerHTML = `<b class="code-ans">${esc(b.dataset.show)}</b>`; }); }
+
   function renderVaults() {
-    const cv = currentVault(), r = rankIdx();
-    const tile = (v, bonus) => {
-      const o = isOpen(v), n = vStrong(v), now = v === cv;
-      return `<button class="vault${o ? " open" : ""}${now ? " now" : ""}${bonus ? " bonus" : ""}" data-v="${v}" aria-label="${esc(t("vaultH", v))}">
-        ${S.chase[v] && S.chase[v].w ? '<span class="badge" title="Bug Chase">🏁</span>' : ""}
-        <div class="vi">${o ? "🔓" : now ? "⭐" : "🔒"}</div><div class="vn">${v}</div>
-        <div class="vp"><i style="width:${n * 10}%"></i></div><span class="vs">${o ? esc(t("vOpen")) : now ? esc(t("vNow")) : esc(t("strongOf", n))}</span></button>`;
+    const cv = currentVault(), r = rankIdx(), order = mainOrder(), nOpen = cluesOpen(), cs = caseState(), CT = C();
+    const mk = (pl, v, i, bonus) => {
+      const o = isOpen(v), now = v === cv, fresh = !bonus && o && i + 1 > cs.seen;
+      return `<button class="mk${o ? " open" : now ? " now" : " lock"}${bonus ? " bonus" : ""}" style="left:${pl.x}%;top:${pl.y}%" data-v="${v}" aria-label="${esc(CT.places[pl.id])} · ${esc(t("vaultH", v))}">
+        ${now ? `<img class="mkbit" src="${BIT}" alt="">` : ""}${v}${fresh ? '<span class="dot"></span>' : ""}${S.chase[v] && S.chase[v].w ? '<span class="flag">🏁</span>' : ""}</button>`;
     };
+    const markers = X.places.map((pl, i) => mk(pl, order[i], i)).join("") + X.bonusPlaces.map(pl => mk(pl, pl.v, 0, true)).join("");
+    let caseHTML;
+    if (!nOpen) caseHTML = `<p class="small" style="margin-top:12px">🔍 ${esc(CT.locked)}</p>`;
+    else {
+      const clues = X.places.slice(0, nOpen).map((pl, i) => `<li><button class="link" data-v="${order[i]}">${i + 1}. ${esc(CT.places[pl.id])}</button> ${esc(nb(CT.clues[pl.id][0]))}</li>`).join("");
+      caseHTML = `<div class="case"><h3>${cs.solved ? "✅ " : "🔍 "}${esc(CT.title)}</h3>
+        ${cs.solved ? `<p><b>${esc(CT.solvedH)}</b> ${esc(CT.ending)}</p>` : `<p class="small">${esc(CT.intro)}</p>`}
+        <span class="lbl">${esc(CT.suspectsH)}</span>${!cs.solved ? `<p class="note" style="margin-top:0">${esc(CT.crossHint)}</p>` : ""}
+        <div class="suspects">${X.suspectIds.map(id => { const [ic, nm, look, why] = CT.suspects[id]; const out = cs.out.includes(id) || (cs.solved && id !== X.culprit);
+          return `<button class="sus${out ? " out" : ""}${cs.solved && id === X.culprit ? " caught" : ""}" data-sus="${id}"><span class="si">${ic}</span><span><b>${esc(nm)}</b><small>${esc(look)}</small><small><i>${esc(why)}</i></small></span></button>`; }).join("")}</div>
+        <span class="lbl">${esc(CT.cluesH)} (${nOpen}/9)</span><ol class="clues">${clues}</ol>
+        ${nOpen < 9 ? `<p class="note">${esc(CT.nextClue)}</p>` : !cs.solved ? `<div class="row"><button class="btn btn-big" id="accuse">${esc(CT.accuse)}</button></div>` : ""}
+        <p class="note">${esc(CT.bonusNote)}</p></div>`;
+    }
     $("vaultCard").innerHTML = `<h2>${esc(t("vaultsTitle"))}</h2><p class="small">${esc(t("vaultsSub"))}</p>
       <div class="ranks">${t("ranks").map((x, i) => `<span class="${i <= r ? "got" : ""}">${esc(x)}</span>`).join("")}</div>
-      <div class="vaults">${PATH.map(v => tile(v)).join("")}${BONUS.map(v => tile(v, true)).join("")}</div>`;
+      <div class="map"><img src="../assets/img/town-map.webp" width="1200" height="1600" alt="">${markers}</div>${caseHTML}`;
     $("vaultCard").querySelectorAll("[data-v]").forEach(b => b.onclick = () => openVault(+b.dataset.v));
+    $("vaultCard").querySelectorAll("[data-sus]").forEach(b => b.onclick = () => { if (cs.solved) return; const id = b.dataset.sus; cs.out = cs.out.includes(id) ? cs.out.filter(x => x !== id) : cs.out.concat(id); save(); renderVaults(); });
+    const ac = $("accuse"); if (ac) ac.onclick = accuse;
+  }
+  function accuse() {
+    const CT = C(), cs = caseState();
+    modal(CT.accuseH, `<div class="suspects" id="accList">${X.suspectIds.map(id => { const [ic, nm, look] = CT.suspects[id]; return `<button class="sus" data-acc="${id}"><span class="si">${ic}</span><span><b>${esc(nm)}</b><small>${esc(look)}</small></span></button>`; }).join("")}</div><p id="accMsg" role="status" style="margin-top:12px"></p>`, m => {
+      m.querySelectorAll("[data-acc]").forEach(b => b.onclick = () => {
+        const id = b.dataset.acc;
+        if (id === X.culprit) { cs.solved = true; save(); $("accList").outerHTML = ""; $("accMsg").innerHTML = `<b>${esc(CT.solvedH)}</b><br>${esc(CT.ending)}`; confetti(); renderVaults(); }
+        else { $("accMsg").innerHTML = `${esc(CT.wrong)}<br><span class="small">${esc(CT.why[id])}</span>`; b.classList.add("out"); }
+      });
+    });
   }
 
   // ---------- modals ----------
@@ -517,10 +562,15 @@
   document.addEventListener("keydown", e => { if (e.key === "Escape") closeModal(); });
 
   function openVault(v) {
-    const o = isOpen(v), co = chaseOk(v);
+    const o = isOpen(v), co = chaseOk(v), P = placeOf(v), cs = caseState();
+    let top = "";
+    if (P.place) {
+      if (P.unlocked) { top = clueHTML(P.place, P.bonus ? 0 : P.idx + 1); if (!P.bonus && P.idx + 1 > cs.seen) { cs.seen = P.idx + 1; save(); renderVaults(); } }
+    }
+    const title = P.place ? `${C().places[P.place.id]} · ${v} ×` : t("vaultH", v);
     const cells = Array.from({ length: 10 }, (_, i) => { const l = lvl(v, i + 1); return `<div class="${l ? "s" + l : ""}" title="${v} × ${i + 1} = ${v * (i + 1)}">${i + 1}</div>`; }).join("");
     const rw = (id, icon, title, sub, dis) => `<button class="reward" id="${id}"${dis ? " disabled" : ""}><span class="ri">${icon}</span><span><b>${esc(title)}</b><small>${esc(sub)}</small></span></button>`;
-    modal(t("vaultH", v), `${o ? "" : `<p>${esc(t("lockedNote"))}</p>`}
+    modal(title, `${top}${o ? "" : `<p>${esc(t("lockedNote"))}</p>`}
       <div class="mastery" style="grid-template-columns:repeat(10,minmax(0,1fr));font-size:12px">${cells}</div>
       <p class="small" style="margin-top:6px">${esc(t("strongOf", vStrong(v)))}</p>
       <div class="rewards">
@@ -529,6 +579,7 @@
         ${rw("rGrid", "🎨", t("gridBtn"), t("gridSub", v), !o)}
         ${rw("rCert", "📜", t("certBtn"), t("certSub"), !o)}
       </div>`, () => {
+      bindShow($("modal"));
       $("rPrac").onclick = () => { closeModal(); startTable(v); };
       if ($("rChase")) $("rChase").onclick = () => { closeModal(); startChase(v); };
       $("rGrid").onclick = () => openGrid(v);

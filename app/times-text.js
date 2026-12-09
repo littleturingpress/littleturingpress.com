@@ -205,3 +205,79 @@ window.LTT = (function () {
 
   return { en, de, riddles, hint };
 })();
+
+// ---------- Mystery map: "Who took the Number Machine?" (clue order follows the path in the map picture) ----------
+window.LTT.places = [ // x, y in % of the map picture
+  { id: "station", x: 20, y: 80 }, { id: "tower", x: 57, y: 74 }, { id: "bakery", x: 84, y: 72 },
+  { id: "museum", x: 84, y: 50 }, { id: "park", x: 50, y: 48 }, { id: "library", x: 21, y: 41 },
+  { id: "harbour", x: 71, y: 33 }, { id: "observatory", x: 22, y: 16 }, { id: "lab", x: 59, y: 14 }
+];
+window.LTT.bonusPlaces = [{ id: "tunnel", v: 11, x: 38, y: 39 }, { id: "rooftop", v: 12, x: 38, y: 60 }];
+window.LTT.suspectIds = ["bruno", "lina", "max", "stella"];
+window.LTT.culprit = "lina";
+window.LTT.caseText = {
+  en: {
+    title: "Case: Who took the Number Machine?",
+    intro: "Professor Pennywhistle built the Number Machine for tomorrow's Maths Fair. Tonight it vanished from the Robot Lab! Every vault you open shows you a new clue.",
+    locked: "Open your first vault to start a real case!",
+    suspectsH: "Suspects", crossHint: "Tap a suspect to cross them out.",
+    cluesH: "Clues", nextClue: "Next clue: open your next vault.", newClue: "New clue!",
+    word: "Secret word:", show: "Show", accuse: "Name the thief!", accuseH: "Who took the Number Machine?",
+    wrong: "Hmm, check the clues again!", solvedH: "Case closed! 🔍", solvedBadge: "Case closed",
+    ending: "It was Lina the Librarian! She took the Number Machine through the old tunnel to sort 10,000 books before the fair. She wanted to bring it back in the morning. Lina says sorry. Now the machine helps the fair AND the library!",
+    bonusNote: "Bonus places: open the 11 and 12 vaults for the secret tunnel and the rooftop.",
+    places: { station: "Train station", tower: "Clock tower", bakery: "Bakery", museum: "Museum", park: "Park", library: "Library", harbour: "Harbour", observatory: "Observatory", lab: "Robot Lab", tunnel: "Secret tunnel", rooftop: "Rooftop" },
+    suspects: {
+      bruno: ["🥖", "Bruno the Baker", "Red scarf · no glasses · red bike", "Wants to count 1,000 buns faster"],
+      lina: ["📚", "Lina the Librarian", "Green scarf · glasses · walks", "Wants to sort 10,000 books"],
+      max: ["⚓", "Captain Max", "Blue cap · no glasses · his boat", "Wants to count the waves"],
+      stella: ["🔭", "Dr. Stella Starling", "Purple coat · glasses · scooter", "Wants to count the stars"]
+    },
+    why: { bruno: "Bruno was baking all evening (clue 3).", max: "Max doesn't wear glasses (clue 5).", stella: "Stella is in every telescope photo (clue 8)." },
+    clues: {
+      station: ["The station clock says the machine vanished between 2 × 9 and 2 × 10 o'clock. When is that?", "TIME"],
+      tower: ["Bit's camera on the clock tower spotted a purple thread on the lab door.", "THREAD"],
+      bakery: ["Bruno baked with his helpers until 5 × 4 o'clock. They never left the bakery.", "ALIBI"],
+      museum: ["The museum shop sold 6 × 4 purple scarves today. Lots of people in town wear purple now!", "SCARF"],
+      park: ["Under the park bench: a cloth for cleaning glasses. The thief wears glasses!", "GLASSES"],
+      library: ["Lina locked the library at 3 × 6 o'clock and walked home alone. Nobody saw her after that.", "ALONE"],
+      harbour: ["Captain Max saw someone walk past on foot at 9 × 2 o'clock, with glasses and a heavy bag.", "WITNESS"],
+      observatory: ["Stella's telescope took a photo every 7 minutes all evening. She is in every photo!", "PHOTOS"],
+      lab: ["The machine's screen still shows its last sum: 8 × 8. Library shelf number … ?", "SHELF"],
+      tunnel: ["Behind the library is an old tunnel. It leads straight to the Robot Lab!", "TUNNEL"],
+      rooftop: ["Maths Fair on the rooftop! The Number Machine is back, and Bit wins a prize. Want more cases? Leo, Poppy and Bit solve three in the book!", "FAIR"]
+    }
+  },
+  de: {
+    title: "Fall: Wer hat die Zahlenmaschine?",
+    intro: "Professor Pfiffig hat die Zahlenmaschine für das Mathefest morgen gebaut. Heute Abend ist sie aus dem Roboter-Labor verschwunden! Jeder Tresor, den du öffnest, zeigt dir einen neuen Hinweis.",
+    locked: "Öffne deinen ersten Tresor, dann startet ein echter Fall!",
+    suspectsH: "Verdächtige", crossHint: "Tippe auf Verdächtige, um sie durchzustreichen.",
+    cluesH: "Hinweise", nextClue: "Nächster Hinweis: Öffne deinen nächsten Tresor.", newClue: "Neuer Hinweis!",
+    word: "Geheimwort:", show: "Zeigen", accuse: "Nenne den Dieb!", accuseH: "Wer hat die Zahlenmaschine?",
+    wrong: "Hmm, lies die Hinweise noch mal!", solvedH: "Fall gelöst! 🔍", solvedBadge: "Fall gelöst",
+    ending: "Es war Bibliothekarin Lina! Sie hat die Zahlenmaschine durch den alten Tunnel geholt, um vor dem Fest 10.000 Bücher zu sortieren. Am Morgen wollte sie sie zurückbringen. Lina entschuldigt sich. Jetzt hilft die Maschine dem Fest UND der Bücherei!",
+    bonusNote: "Bonus-Orte: Öffne den 11er- und den 12er-Tresor für den Geheimgang und das Dach.",
+    places: { station: "Bahnhof", tower: "Uhrturm", bakery: "Bäckerei", museum: "Museum", park: "Park", library: "Bücherei", harbour: "Hafen", observatory: "Sternwarte", lab: "Roboter-Labor", tunnel: "Geheimgang", rooftop: "Dach" },
+    suspects: {
+      bruno: ["🥖", "Bäcker Bruno", "Roter Schal · keine Brille · rotes Fahrrad", "Will 1.000 Brötchen schneller zählen"],
+      lina: ["📚", "Bibliothekarin Lina", "Grüner Schal · Brille · geht zu Fuß", "Will 10.000 Bücher sortieren"],
+      max: ["⚓", "Kapitän Max", "Blaue Mütze · keine Brille · sein Boot", "Will die Wellen zählen"],
+      stella: ["🔭", "Dr. Stella Stern", "Lila Mantel · Brille · Roller", "Will die Sterne zählen"]
+    },
+    why: { bruno: "Bruno hat den ganzen Abend gebacken (Hinweis 3).", max: "Max trägt keine Brille (Hinweis 5).", stella: "Stella ist auf jedem Teleskop-Foto (Hinweis 8)." },
+    clues: {
+      station: ["Die Bahnhofsuhr zeigt: Die Maschine verschwand zwischen 2 × 9 und 2 × 10 Uhr. Wann ist das?", "ZEIT"],
+      tower: ["Bits Kamera auf dem Uhrturm hat einen lila Faden an der Labortür entdeckt.", "FADEN"],
+      bakery: ["Bruno hat mit seinen Helfern bis 5 × 4 Uhr gebacken. Sie waren die ganze Zeit in der Bäckerei.", "ALIBI"],
+      museum: ["Der Museumsladen hat heute 6 × 4 lila Schals verkauft. Viele in der Stadt tragen jetzt Lila!", "SCHAL"],
+      park: ["Unter der Parkbank liegt ein Brillenputztuch. Der Dieb trägt eine Brille!", "BRILLE"],
+      library: ["Lina hat die Bücherei um 3 × 6 Uhr abgeschlossen und ist allein nach Hause gegangen. Danach hat sie niemand gesehen.", "ALLEIN"],
+      harbour: ["Kapitän Max hat um 9 × 2 Uhr jemanden zu Fuß gesehen, mit Brille und einer schweren Tasche.", "ZEUGE"],
+      observatory: ["Stellas Teleskop hat den ganzen Abend alle 7 Minuten ein Foto gemacht. Sie ist auf jedem Foto!", "FOTOS"],
+      lab: ["Auf dem Bildschirm der Maschine steht noch die letzte Rechnung: 8 × 8. Bücherei-Regal Nummer … ?", "REGAL"],
+      tunnel: ["Hinter der Bücherei gibt es einen alten Tunnel. Er führt direkt zum Roboter-Labor!", "TUNNEL"],
+      rooftop: ["Mathefest auf dem Dach! Die Zahlenmaschine ist zurück, und Bit gewinnt einen Preis. Mehr Fälle? Leo, Poppy und Bit lösen drei im Buch!", "FEST"]
+    }
+  }
+};

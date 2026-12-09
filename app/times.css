@@ -293,3 +293,35 @@ textarea.code { width:100%; font-family:"Code",monospace; font-size:.75rem; bord
 /* tabs */
 .tabs { display:flex; width:100%; margin:0 0 14px; background:#fff; }
 .tabs button { flex:1; min-height:42px; font-size:.95rem; }
+/* mystery map */
+.map { position:relative; border-radius:14px; overflow:hidden; box-shadow:0 6px 18px rgba(8,18,48,.25); }
+.map > img { width:100%; height:auto; display:block; }
+.mk { position:absolute; transform:translate(-50%,-50%); width:40px; height:40px; border-radius:50%; border:3px solid #fff; background:rgba(8,18,48,.82); color:#fff; font:700 .95rem "Code",monospace; display:grid; place-items:center; box-shadow:0 3px 8px rgba(0,0,0,.45); cursor:pointer; padding:0; }
+.mk.open { background:var(--ok); }
+.mk.now { background:var(--signal); color:var(--ink); animation:ring 1.8s infinite; }
+.mk.bonus { border-style:dashed; width:34px; height:34px; font-size:.85rem; }
+.mk.bonus.lock { background:rgba(8,18,48,.6); }
+.mk .mkbit { position:absolute; bottom:30px; left:50%; transform:translateX(-50%); width:40px; height:40px; max-width:none; filter:drop-shadow(0 2px 3px rgba(0,0,0,.5)); }
+.mk .dot { position:absolute; top:-5px; right:-5px; width:14px; height:14px; border-radius:50%; background:#ff4d8d; border:2px solid #fff; }
+.mk .flag { position:absolute; bottom:-10px; right:-10px; font-size:.85rem; }
+@keyframes ring { 0% { box-shadow:0 0 0 0 rgba(255,210,63,.8); } 70% { box-shadow:0 0 0 14px rgba(255,210,63,0); } 100% { box-shadow:0 0 0 0 rgba(255,210,63,0); } }
+@media (prefers-reduced-motion: reduce) { .mk.now { animation:none; } }
+.case { margin-top:16px; }
+.case h3 { margin-bottom:6px; }
+.suspects { display:grid; grid-template-columns:1fr 1fr; gap:8px; }
+.sus { display:flex; gap:8px; align-items:flex-start; text-align:left; font:inherit; border:2px solid var(--line); background:var(--paper); border-radius:12px; padding:8px; cursor:pointer; color:var(--text); }
+.sus .si { font-size:1.5rem; line-height:1; }
+.sus b { display:block; color:var(--night); font-size:.9rem; }
+.sus small { display:block; color:var(--muted); font-size:.74rem; line-height:1.3; }
+.sus.out { opacity:.45; }
+.sus.out b { text-decoration:line-through; }
+.sus.caught { border-color:var(--ok); background:#e6f7ee; }
+.clues { margin:4px 0 0; padding-left:0; list-style:none; display:grid; gap:6px; font-size:.9rem; }
+.clues .link { font-weight:700; padding:0; min-height:0; }
+.clue { background:#fff7d6; border:2px solid var(--signal); border-radius:12px; padding:10px 12px; margin-bottom:12px; }
+.clue p { margin:4px 0 8px; font-weight:600; color:var(--night); }
+.cword { display:flex; flex-wrap:wrap; align-items:center; gap:6px; color:var(--night); }
+.pigw { display:inline-flex; gap:2px; }
+.code-ans { font-family:"Code",monospace; color:var(--tang); }
+@media (max-width:520px) { .mk { width:34px; height:34px; font-size:.85rem; } .mk .mkbit { width:32px; height:32px; bottom:24px; } .suspects { grid-template-columns:1fr; } }
+.clues .link, .cword .link { margin-top:0; }
