@@ -537,7 +537,7 @@
       caseHTML = `<div class="case"><h3>${cs.solved ? "✅ " : "🔍 "}${esc(CT.title)}</h3>
         ${cs.solved ? `<p><b>${esc(CT.solvedH)}</b> ${esc(CT.ending)}</p>` : `<p class="small">${esc(CT.intro)}</p>`}
         ${!cs.intro ? `<div class="row" style="justify-content:flex-start;margin:4px 0 10px"><button class="btn btn-big" id="storyStart">${esc(UI().start)}</button></div>`
-          : `<button class="link" id="storyReplay" style="margin:0 0 8px">${esc(UI().replay)}</button>`}
+          : `<div style="margin:2px 0 10px"><button class="btn btn-ghost sbtn" id="storyReplay">${esc(UI().replay)}</button></div>`}
         <span class="lbl">${esc(CT.suspectsH)}</span>${!cs.solved ? `<p class="note" style="margin-top:0">${esc(CT.crossHint)}</p>` : ""}
         <div class="suspects">${X.suspectIds.map(id => { const [ic, nm, look, why] = CT.suspects[id]; const out = cs.out.includes(id) || (cs.solved && id !== X.culprit);
           return `<button class="sus${out ? " out" : ""}${cs.solved && id === X.culprit ? " caught" : ""}" data-sus="${id}"><span class="si">${ic}</span><span><b>${esc(nm)}</b><small>${esc(look)}</small><small><i>${esc(why)}</i></small></span></button>`; }).join("")}</div>
