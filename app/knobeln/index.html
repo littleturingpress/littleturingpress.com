@@ -1,0 +1,152 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Knobeln mit Bit – Mathe-Knobeltraining</title>
+<meta name="description" content="Knobeln mit Bit: kostenloses Mathe-Knobeltraining für Klasse 3 und 4. Üben mit Tipps und Hilfe, Probe-Wettbewerb mit Zeit. Ohne Werbung, ohne Anmeldung, der Fortschritt bleibt auf deinem Gerät.">
+<meta name="robots" content="noindex">
+<meta name="theme-color" content="#13294b">
+<link rel="icon" href="../icons/icon-192.png" type="image/png">
+<link rel="apple-touch-icon" href="../icons/icon-180.png">
+<style>
+@font-face{font-family:"Baloo 2";font-weight:600;font-display:swap;src:url(../../assets/fonts/baloo-2-latin-600-normal.woff2) format("woff2")}
+@font-face{font-family:"Baloo 2";font-weight:800;font-display:swap;src:url(../../assets/fonts/baloo-2-latin-800-normal.woff2) format("woff2")}
+@font-face{font-family:Nunito;font-weight:400;font-display:swap;src:url(../../assets/fonts/nunito-latin-400-normal.woff2) format("woff2")}
+@font-face{font-family:Nunito;font-weight:700;font-display:swap;src:url(../../assets/fonts/nunito-latin-700-normal.woff2) format("woff2")}
+:root{color-scheme:light dark;--bg:light-dark(#ffffff,#0e1830);--ink:light-dark(#13294b,#eef2fb);--soft:light-dark(#eef3fb,#18264a);--band:#13294b;--sun:#ffd166;--ok:#06a77d;--bad:#ef476f;--line:light-dark(#c9d5ea,#2c3d68)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html,body{height:100%}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.55 Nunito,system-ui,sans-serif;overflow:hidden;height:100dvh;display:grid;grid-template-rows:auto minmax(0,1fr) auto}
+h1,h2,h3{font-family:"Baloo 2",system-ui,sans-serif;line-height:1.05;margin:0}
+.ic{width:1.15em;height:1.15em;vertical-align:-0.2em;flex:none}
+button{font:inherit;color:inherit;cursor:pointer;min-height:44px;border-radius:14px;border:2px solid var(--line);background:var(--soft);padding:10px 16px}
+button:focus-visible{outline:3px solid var(--sun);outline-offset:2px}
+.btn{background:var(--sun);color:#13294b;border-color:var(--sun);font-weight:700}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<style>
+header{background:var(--band);color:#fff;padding:10px 16px}
+header .in{max-width:880px;margin:auto;display:flex;align-items:center;gap:14px}
+header h1{font-size:30px;color:var(--sun)}
+@media(max-width:380px){header h1{font-size:16px!important}header .logo{width:28px!important;height:28px!important}.stats{gap:6px!important;padding-left:4px!important}}
+@media(max-width:520px){header p{display:none}header h1{font-size:24px}header .logo{width:34px;height:34px}header .in{gap:8px}.stats{gap:8px;font-size:15px}.stats button,header .home{padding:6px 8px;min-height:40px}header .lbl{display:none}header h1{font-size:19px;white-space:nowrap}.stats{margin-left:auto;padding-left:6px}}
+header p{margin:0;opacity:.85;font-size:15px}
+header .home{background:transparent;color:#fff;border-color:#ffffff55;display:inline-flex;align-items:center;gap:6px}
+.stats{margin-left:auto;display:flex;align-items:center;gap:14px;color:#fff;font-weight:700}
+.stats span{display:inline-flex;align-items:center;gap:4px}.stats .ic{color:var(--sun)}
+.stats button{background:transparent;border-color:#ffffff40;color:#fff;padding:6px 10px;min-height:40px}
+main{overflow-y:auto;overscroll-behavior:contain;scrollbar-width:thin}
+#view{max-width:880px;margin:auto;padding:16px 16px 24px}
+.note{font-size:13px;opacity:.7;margin-top:24px}
+</style>
+<header><div class="in">
+  <svg class="logo" width="46" height="46" viewBox="0 0 46 46" aria-hidden="true"><rect x="3" y="3" width="40" height="40" rx="10" fill="#ffd166"/><text x="23" y="32" text-anchor="middle" font-family="Baloo 2,sans-serif" font-weight="800" font-size="24" fill="#13294b">?!</text></svg>
+  <div><h1>Knobeln mit Bit</h1><p>Mathe-Knobeltraining · Klasse 3/4 · Testversion</p></div>
+  <div class="stats" id="stats"></div>
+  <button class="home" id="homeBtn" hidden aria-label="Start"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12l-2 0l9 -9l9 9l-2 0"/><path d="M5 12v7a2 2 0 0 0 2 2h10a2 2 0 0 0 2 -2v-7"/><path d="M9 21v-6a2 2 0 0 1 2 -2h2a2 2 0 0 1 2 2v6"/></svg><span class="lbl"> Start</span></button>
+</div></header>
+
+<style>
+.hero{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,260px),1fr));gap:14px;margin-bottom:26px}
+.card{border:2px solid var(--line);border-radius:20px;padding:20px;background:var(--soft);display:flex;flex-direction:column;gap:10px;text-align:left}
+.card h2{font-size:28px}
+.card.big{background:var(--sun);color:#13294b;border-color:var(--sun)}
+.chips{display:flex;flex-wrap:wrap;gap:8px}
+.chip{background:#fff;color:#13294b;border-color:#13294b40}
+.chip[aria-pressed=true]{background:#13294b;color:#fff;border-color:#13294b}
+.bars{display:grid;gap:8px}
+.bar{display:grid;grid-template-columns:8em minmax(0,1fr) 4.5em;align-items:center;gap:10px;font-size:15px}
+.bar .t{height:14px;border-radius:7px;background:var(--soft);border:1px solid var(--line);overflow:hidden}
+.bar .t{display:flex}
+.bar .f{height:100%;background:var(--ok)}
+.bar .h{height:100%;background:var(--sun)}
+.legend{display:flex;flex-wrap:wrap;align-items:center;gap:6px 8px;font-size:14px;margin:0 0 12px}
+.legend .k{display:inline-block;width:14px;height:14px;border-radius:4px;background:var(--ok)}.legend .k.h{background:var(--sun);margin-left:8px}
+.go{background:#ef476f;color:#fff;border-color:#ef476f;font-weight:800;font-size:19px;padding:12px 26px;border-radius:99px;box-shadow:0 4px 0 #b8304f}
+.go:hover{filter:brightness(1.07)}
+.levels{font-size:14px;opacity:.75}
+</style>
+<main id="scroller"><div id="view"></div></main>
+<nav id="bar" class="appbar" hidden></nav>
+
+<style>
+.qhead{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-bottom:12px;font-size:14px}
+.tag{padding:3px 10px;border-radius:99px;background:var(--soft);border:1px solid var(--line)}
+.tag.p{background:var(--sun);color:#13294b;border-color:var(--sun);font-weight:700}
+.qtext{font-size:21px;font-weight:700;margin:6px 0 14px}
+.fig{display:flex;justify-content:center;padding:14px;margin-bottom:14px;border-radius:16px;background:#fff;border:2px solid var(--line);color:#13294b}
+.fig svg{max-width:100%;height:auto}
+.opts{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,150px),1fr));gap:10px}
+.opt{display:flex;gap:10px;align-items:center;text-align:left;font-size:18px;padding:12px 14px}
+.opts.pics{grid-template-columns:repeat(auto-fit,minmax(min(100%,120px),1fr))}
+.opts.pics .opt span{background:#fff;border-radius:8px;padding:6px;display:grid;place-items:center;flex:1}
+.opts.pics .opt svg{max-width:100%;height:auto}
+.opt b{flex:none;width:32px;height:32px;border-radius:50%;display:grid;place-items:center;background:var(--bg);border:2px solid var(--line)}
+.opt.sel{border-color:var(--band);background:var(--band);color:#fff}
+:root[data-theme=dark] .opt.sel{border-color:var(--sun);background:var(--sun);color:#13294b}
+.opt.ok{border-color:var(--ok);background:var(--ok);color:#fff}
+.opt.ok b,.opt.sel b{background:#fff;color:#13294b;border-color:#fff}
+.opt.bad{border-color:var(--bad);background:color-mix(in srgb,var(--bad) 18%,transparent);text-decoration:line-through}
+.fb{margin-top:16px;padding:14px 16px;border-radius:16px;border:2px solid var(--line)}
+.fb.ok{border-color:var(--ok)}.fb.bad{border-color:var(--bad)}
+.fb.hint{border-color:var(--sun);background:color-mix(in srgb,var(--sun) 22%,transparent)}
+.hintb{border-color:var(--sun)}
+.help{margin-top:12px;padding:12px 14px;border-radius:12px;background:var(--soft)}
+.help ol{margin:8px 0;padding-left:22px}.help li{margin:4px 0}.help p{margin:6px 0 0;font-weight:700}
+.sim{border-color:#7b61ff;color:inherit;background:color-mix(in srgb,#7b61ff 14%,transparent);font-weight:700}
+.sim.small{min-height:40px;margin-top:8px;font-size:14px;padding:6px 12px}
+.row{display:flex;flex-wrap:wrap;gap:10px;margin-top:16px;align-items:center}
+.src{font-size:13px;opacity:.7;margin-top:14px}
+.timer{font:800 26px "Baloo 2",sans-serif;margin-left:auto}
+.nav{display:grid;grid-template-columns:repeat(auto-fill,minmax(44px,1fr));gap:6px;margin:14px 0}
+.nav button{padding:0;font-size:15px}
+.nav .done{background:var(--band);color:#fff;border-color:var(--band)}
+:root[data-theme=dark] .nav .done{background:#3a5394}
+.nav .cur{outline:3px solid var(--sun)}
+.score{font:800 64px/1 "Baloo 2",sans-serif;color:var(--ink);margin:14px 0}
+.score span{font-size:22px;white-space:nowrap}
+.res{display:grid;gap:8px;margin-top:16px}
+.res div{display:grid;grid-template-columns:3em minmax(0,1fr) auto;gap:10px;padding:10px 12px;border-radius:12px;background:var(--soft);font-size:15px}
+.res .ok{border-left:6px solid var(--ok)}.res .bad{border-left:6px solid var(--bad)}.res .nil{border-left:6px solid var(--line)}
+</style>
+<style>
+.appbar{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px;padding:8px max(10px,calc((100% - 860px)/2)) calc(8px + env(safe-area-inset-bottom));background:var(--bg);border-top:2px solid var(--line)}
+.appbar[hidden]{display:none}
+.appbar button{display:flex;flex-direction:column;align-items:center;gap:2px;padding:8px 4px;min-height:60px;font-size:14px;font-weight:700;border-radius:14px}
+.appbar .ic{width:26px;height:26px}
+.appbar .off{opacity:.45}
+.appbar .tip{border-color:var(--sun);background:color-mix(in srgb,var(--sun) 28%,transparent)}
+.appbar .sim{border-color:#7b61ff;background:color-mix(in srgb,#7b61ff 16%,transparent)}
+.appbar .nextb{background:#ef476f;border-color:#ef476f;color:#fff}
+.pulse{animation:pulse 1.2s ease-in-out 2}
+@keyframes pulse{50%{transform:scale(1.06)}}
+.shake{animation:shake .45s}
+@keyframes shake{20%,60%{transform:translateX(-8px)}40%,80%{transform:translateX(8px)}}
+.pop{animation:pop .4s}
+@keyframes pop{50%{transform:scale(1.08)}}
+.earned{display:inline-flex;gap:2px;vertical-align:-3px;margin-left:6px}.earned span{color:var(--line)}.earned span.on{color:#f4a300}
+.tag.n{margin-left:auto}
+.tag .ic,.chip .ic{width:1em;height:1em}
+.trophy{color:#f4a300;margin-left:4px}
+.confetti{position:fixed;inset:0;pointer-events:none;z-index:50;overflow:hidden}
+.confetti i{position:absolute;top:-12px;width:9px;height:14px;border-radius:2px;animation:fall 1.2s ease-in forwards}
+@keyframes fall{to{top:105%;transform:rotate(540deg)}}
+.toast{position:fixed;left:50%;bottom:100px;transform:translateX(-50%);z-index:60;background:#13294b;color:#fff;padding:12px 18px;border-radius:14px;font-weight:700;display:flex;gap:8px;align-items:center;animation:rise .3s}
+.toast .ic{color:var(--sun);width:24px;height:24px}
+@keyframes rise{from{transform:translate(-50%,20px);opacity:0}}
+.timer{display:inline-flex;align-items:center;gap:6px}
+.go .ic,.btn .ic{width:1.2em;height:1.2em}
+</style>
+
+<script src="js/icons.js?v=1"></script>
+<script src="js/questions.js?v=1"></script>
+<script src="js/questions-2.js?v=1"></script>
+<script src="js/generators.js?v=1"></script>
+<script src="js/app.js?v=1"></script>
+<script data-goatcounter="https://littleturingpress.goatcounter.com/count" async src="//gc.zgo.at/count.js"></script>
+</body>
+</html>
