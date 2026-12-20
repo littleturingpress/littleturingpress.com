@@ -359,7 +359,7 @@ textarea.code { width:100%; font-family:"Code",monospace; font-size:.75rem; bord
 .sus .sav { width:56px; height:56px; flex:none; border-radius:50%; object-fit:cover; object-position:top; background:#dfe7f6; border:2px solid #fff; box-shadow:0 1px 3px rgba(8,18,48,.2); }
 .sus.out .sav { filter:grayscale(1); }
 /* first visit */
-body.fresh .tabs, body.fresh #stats, body.fresh #vaultCard, body.fresh #weekCard, body.fresh #freeCard, body.fresh #parents { display:none !important; }
+body.fresh .tabs, body.fresh #stats, body.fresh #vaultCard, body.fresh #weekCard { display:none !important; }
 .firstrun { padding:18px 0 10px; }
 .firstrun h2 { font-size:1.7rem; }
 .firstp { font-size:1.1rem; max-width:340px; margin:6px auto 16px; color:var(--text) !important; }
@@ -406,3 +406,13 @@ body.fresh .tabs, body.fresh #stats, body.fresh #vaultCard, body.fresh #weekCard
 #game .scene.end-scene { height:auto !important; perspective:none; }
 #game .end-scene .flash { position:relative; height:auto; transform:none; }
 #game .end-scene .face { position:relative; inset:auto; height:auto; min-height:clamp(170px,40vw,230px); padding:18px 14px; }
+
+/* language toggle EN | DE (same look as the website) */
+.topbar .lang { display:flex; flex:none; border:1.5px solid rgba(184,198,232,.45); border-radius:999px; padding:2px; }
+.topbar .lang button { min-width:36px; height:30px; padding:0 8px; border:0; border-radius:999px; background:none; color:#dbe4f7; font:700 .78rem/1 Inter, sans-serif; letter-spacing:.04em; cursor:pointer; }
+.topbar .lang button:hover { color:var(--signal); }
+.topbar .lang button[aria-pressed="true"] { background:var(--signal); color:var(--ink); }
+.topbar .lang button:focus-visible { outline:3px solid var(--signal); outline-offset:2px; }
+.app-menu a[aria-current] { color:var(--signal); }
+@media (max-width:480px) { .by { display:none; } }
+@media (max-width:360px) { .logo { font-size:1.02rem; gap:7px; } .topbar { gap:8px; } .tabbar span { font-size:.66rem; white-space:nowrap; } }

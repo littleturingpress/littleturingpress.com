@@ -4,27 +4,29 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Times Tables · Codebreakers</title>
+<link rel="alternate" hreflang="en" href="https://littleturingpress.com/app/times.html?lang=en">
+<link rel="alternate" hreflang="de" href="https://littleturingpress.com/app/times.html?lang=de">
 <meta name="description" content="Times tables with Bit: a 5-minute daily mission, vaults to open, Bug Chase and certificates. For kids aged 7–11. No ads, no accounts, progress stays on your device.">
 <meta name="theme-color" content="#081230">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" href="icons/icon-192.png" type="image/png">
 <link rel="apple-touch-icon" href="icons/icon-180.png">
-<link rel="stylesheet" href="times.css?v=2">
+<link rel="stylesheet" href="times.css?v=3">
 </head>
 <body>
 <header class="topbar">
   <a class="logo" href="./#/today"><span class="logo-mark" aria-hidden="true">01</span><span>Code<b>breakers</b></span></a>
-  <div class="top-r"><span class="by">by Little Turing Press</span><button class="menu-btn" type="button" aria-expanded="false" aria-controls="app-menu" aria-label="Menu"><span></span><span></span><span></span></button></div>
-  <nav class="app-menu" id="app-menu" aria-label="Menu">
-    <a href="./#/today">Today's puzzles</a>
-    <a href="./#/lab">Code Lab</a>
-    <a href="times.html">Times tables</a>
-    <a href="knobeln/">Maths puzzles <span lang="de">(Deutsch)</span></a>
-    <a href="./#/learn">Learn</a>
-    <a href="./#/mysteries">Mini mysteries</a>
-    <a href="./#/books">Books</a>
-    <a class="out" href="../">Little Turing Press website</a>
-    <a class="out" href="../#parents">Parents &amp; teachers</a>
+  <div class="top-r"><span class="by" data-t="by">by Little Turing Press</span><div class="lang" role="group" aria-label="Language / Sprache"><button type="button" data-lang="en" lang="en" title="English">EN</button><button type="button" data-lang="de" lang="de" title="Deutsch">DE</button></div><button class="menu-btn" type="button" aria-expanded="false" aria-controls="app-menu" aria-label="Menu" data-ta="menuLbl"><span></span><span></span><span></span></button></div>
+  <nav class="app-menu" id="app-menu" aria-label="Menu" data-ta="menuLbl">
+    <a href="./#/today" data-t="mToday">Today's puzzles</a>
+    <a href="./#/lab" data-t="mLab">Code Lab</a>
+    <a href="times.html" aria-current="page" data-t="mTimes">Times tables</a>
+    <a href="knobeln/" data-t="mKnobeln">Maths puzzles (Deutsch)</a>
+    <a href="./#/learn" data-t="mLearn">Learn</a>
+    <a href="./#/mysteries" data-t="mMyst">Mini mysteries</a>
+    <a href="./#/books" data-t="mBooks">Books</a>
+    <a class="out" href="../" data-t="mSite" data-th="siteHref">Little Turing Press website</a>
+    <a class="out" href="../#parents" data-t="mParents" data-th="parentsHref">Parents &amp; teachers</a>
   </nav>
 </header>
 
@@ -34,7 +36,7 @@
     <img src="../assets/img/bit.webp" width="82" height="82" alt="">
     <div style="flex:1">
       <div class="hello-top"><h1 data-t="title">Times Tables</h1>
-        <button class="gear" id="gearBtn" type="button" aria-label="Parents &amp; settings" title="Parents &amp; settings">⚙️</button></div>
+        <button class="gear" id="gearBtn" type="button" aria-label="Parents &amp; settings" title="Parents &amp; settings" data-ta="gearLbl">⚙️</button></div>
       <p class="stats" id="stats"></p>
     </div>
   </div>
@@ -45,19 +47,19 @@
   <section class="card" id="vaultCard"></section>
   <section class="card" id="weekCard"></section>
 
-  <a class="card promo" href="./#/books">
-    <img src="../assets/img/cover.webp" width="90" height="135" alt="">
-    <div><span class="tagline" data-t="bookTag">The book</span><h3>The Little Turing Codebreakers &amp; The Glitching Robot</h3><p data-t="bookText">More codes, puzzles and a mystery with Leo, Poppy and Bit.</p></div>
+  <a class="card promo" href="./#/books" data-th="bookHref">
+    <img src="../assets/img/cover.webp" width="90" height="135" alt="" data-ts="bookImg">
+    <div><span class="tagline" data-t="bookTag">The book</span><h3 data-t="bookTitle">The Little Turing Codebreakers &amp; The Glitching Robot</h3><p data-t="bookText">More codes, puzzles and a mystery with Leo, Poppy and Bit.</p></div>
   </a>
   <p class="privacy" data-t="privacy">No ads. No accounts. Your child's progress stays on this device.</p>
 </main>
 
 <nav class="tabbar" aria-label="Main">
-  <a href="./#/today"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3.5" y="5" width="17" height="15" rx="2.5"/><path d="M3.5 10h17M8 3v4M16 3v4"/><path d="M9 14.5l2 2 4-4"/></svg><span>Today</span></a>
-  <a href="./#/lab"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="8.5"/><circle cx="12" cy="12" r="3"/><path d="M12 3.5v3M20.5 12h-3M12 20.5v-3M3.5 12h3"/></svg><span>Code Lab</span></a>
-  <a href="./#/learn"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 18h6M10 21h4"/><path d="M12 3a6 6 0 0 0-3.5 10.9c.6.5 1 1.2 1 2.1h5c0-.9.4-1.6 1-2.1A6 6 0 0 0 12 3z"/></svg><span>Learn</span></a>
-  <a href="./#/mysteries"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6"/><path d="M15 15l5.5 5.5"/></svg><span>Mysteries</span></a>
-  <a href="./#/books"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 5.5C6.5 4.5 9.5 4.5 12 6c2.5-1.5 5.5-1.5 8-.5V19c-2.5-1-5.5-1-8 .5-2.5-1.5-5.5-1.5-8-.5z"/><path d="M12 6v13.5"/></svg><span>Books</span></a>
+  <a href="./#/today"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3.5" y="5" width="17" height="15" rx="2.5"/><path d="M3.5 10h17M8 3v4M16 3v4"/><path d="M9 14.5l2 2 4-4"/></svg><span data-t="tToday">Today</span></a>
+  <a href="./#/lab"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="8.5"/><circle cx="12" cy="12" r="3"/><path d="M12 3.5v3M20.5 12h-3M12 20.5v-3M3.5 12h3"/></svg><span data-t="tLab">Code Lab</span></a>
+  <a href="./#/learn"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 18h6M10 21h4"/><path d="M12 3a6 6 0 0 0-3.5 10.9c.6.5 1 1.2 1 2.1h5c0-.9.4-1.6 1-2.1A6 6 0 0 0 12 3z"/></svg><span data-t="tLearn">Learn</span></a>
+  <a href="./#/mysteries"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6"/><path d="M15 15l5.5 5.5"/></svg><span data-t="tMyst">Mysteries</span></a>
+  <a href="./#/books"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 5.5C6.5 4.5 9.5 4.5 12 6c2.5-1.5 5.5-1.5 8-.5V19c-2.5-1-5.5-1-8 .5-2.5-1.5-5.5-1.5-8-.5z"/><path d="M12 6v13.5"/></svg><span data-t="tBooks">Books</span></a>
 </nav>
 
 <script>
@@ -71,8 +73,8 @@
   document.addEventListener("keydown", function (e) { if (e.key === "Escape") set(false); });
 })();
 </script>
-<script src="times-text.js?v=2"></script>
-<script src="times.js?v=2"></script>
+<script src="times-text.js?v=3"></script>
+<script src="times.js?v=3"></script>
 <script data-goatcounter="https://littleturingpress.goatcounter.com/count" async src="//gc.zgo.at/count.js"></script>
 </body>
 </html>

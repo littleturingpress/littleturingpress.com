@@ -49,10 +49,19 @@
   // ---------- language ----------
   let L = "en";
   const t = (k, ...a) => { const v = (X[L] && X[L][k] !== undefined) ? X[L][k] : X.en[k]; return typeof v === "function" ? v(...a) : v; };
+  // Language: ?lang= in the link > the app's own choice > the choice on the website (ltp-lang) > the browser.
+  const okLang = v => v === "de" || v === "en" ? v : null;
+  const urlLang = (() => { try { return okLang(new URLSearchParams(location.search).get("lang")); } catch (e) { return null; } })();
+  const siteLang = () => { try { return okLang(localStorage.getItem("ltp-lang")); } catch (e) { return null; } };
+  function chooseLang(v) { S.lang = v; save(); try { localStorage.setItem("ltp-lang", v); } catch (e) { /* private mode */ } }
   function setLang() {
-    L = S.lang || ((navigator.language || "en").toLowerCase().startsWith("de") ? "de" : "en");
+    L = S.lang || siteLang() || ((navigator.language || "en").toLowerCase().startsWith("de") ? "de" : "en");
     document.documentElement.lang = L;
     document.querySelectorAll("[data-t]").forEach(el => { el.textContent = t(el.dataset.t); });
+    document.querySelectorAll("[data-ta]").forEach(el => { el.setAttribute("aria-label", t(el.dataset.ta)); if (el.title) el.title = t(el.dataset.ta); });
+    document.querySelectorAll("[data-th]").forEach(el => { el.setAttribute("href", t(el.dataset.th)); });
+    document.querySelectorAll("[data-ts]").forEach(el => { el.setAttribute("src", t(el.dataset.ts)); });
+    const md = document.querySelector('meta[name="description"]'); if (md) md.setAttribute("content", t("desc"));
     document.querySelectorAll("[data-lang]").forEach(b => b.setAttribute("aria-pressed", b.dataset.lang === L));
     document.title = (L === "de" ? "Einmaleins" : "Times Tables") + " · Codebreakers";
   }
@@ -257,7 +266,7 @@
 
   // ---------- first visit: language, one big start button, simple first mission ----------
   const isFresh = () => !S.started;
-  const needLang = () => !S.lang && !S.started;
+  const needLang = () => !S.lang && !siteLang() && !S.started;
   function langHTML() {
     return `<div class="start firstrun"><img src="${BIT}" width="110" height="110" alt="" style="margin:0 auto 8px">
       <h2>Hallo! · Hi!</h2><p>Wähle deine Sprache · Choose your language</p>
@@ -462,7 +471,7 @@
   function bindStart() {
     const b = $("missionBtn"); if (b) b.onclick = startMission;
     const fb = $("freeBtn"); if (fb) fb.onclick = openPractice;
-    $("game").querySelectorAll("[data-pick]").forEach(x => x.onclick = () => { S.lang = x.dataset.pick; save(); renderAll(); });
+    $("game").querySelectorAll("[data-pick]").forEach(x => x.onclick = () => { chooseLang(x.dataset.pick); renderAll(); });
   }
 
   // ---------- keyboard ----------
@@ -799,7 +808,7 @@
         <button class="link" id="bReset">${esc(t("reset"))}</button>
         <p class="note">${esc(t("privacyNote"))}</p></div>`;
     const segOn = (id, fn) => { $(id).onclick = e => { const b = e.target.closest("button"); if (b) { fn(b.dataset.v); save(); renderAll(); } }; };
-    segOn("pLang", v => { S.lang = v; setTimeout(() => { setLang(); openSettings(); }, 0); });
+    segOn("pLang", v => { chooseLang(v); setTimeout(() => { setLang(); openSettings(); }, 0); });
     segOn("pLimit", v => { S.set.limit = +v; if (G && G.kind === "recharge" && !blocked()) G = null; });
     segOn("pSpeed", v => { S.set.speed = v === "1"; });
     segOn("pStart", v => { S.set.start = +v; });
@@ -895,8 +904,10 @@
   // ---------- start ----------
   function renderAll() { setLang(); document.body.classList.toggle("fresh", isFresh()); renderVaults(); renderWeek(); renderFree(); renderParents(); showTab(TAB); }
   document.querySelectorAll("[data-tab]").forEach(b => b.onclick = () => { showTab(b.dataset.tab, true); window.scrollTo({ top: 0 }); });
-  document.querySelectorAll("[data-lang]").forEach(b => b.onclick = () => { S.lang = b.dataset.lang; save(); if (G && G.msg && !G.done && G.kind !== "chase") G.msg = nextRiddle(); renderAll(); });
-  S = load(); pruneDays(); checkVaults(); save();
+  document.querySelectorAll("[data-lang]").forEach(b => b.onclick = () => { chooseLang(b.dataset.lang); if (G && G.msg && !G.done && G.kind !== "chase") G.msg = nextRiddle(); renderAll(); });
+  S = load(); pruneDays(); checkVaults();
+  if (urlLang) { S.lang = urlLang; try { localStorage.setItem("ltp-lang", urlLang); } catch (e) { /* private mode */ } }
+  save();
   renderAll();
   // test hook (used by automated checks only)
   window.__ltt = { get S() { return S; }, get G() { return G; }, showTab, rec, checkVaults, renderAll, startChase, encode, decode, restore };
