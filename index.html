@@ -8,12 +8,20 @@
 <meta name="author" content="Chinar Kakutsey">
 <meta name="theme-color" content="#0d1a3a">
 <link rel="canonical" href="https://littleturingpress.com/">
+<link rel="alternate" hreflang="en" href="https://littleturingpress.com/">
+<link rel="alternate" hreflang="de" href="https://littleturingpress.com/de/">
+<link rel="alternate" hreflang="x-default" href="https://littleturingpress.com/">
+<script>
+// First visit with a German browser: show the German page. A click on EN/DE is saved and always wins.
+try { if (!localStorage.getItem("ltp-lang") && /^de\b/i.test(navigator.language || "")) location.replace("de/" + location.search + location.hash); } catch (e) {}
+</script>
 <link rel="icon" href="assets/favicon.svg" type="image/svg+xml">
 <link rel="apple-touch-icon" href="assets/apple-touch-icon.png">
 <link rel="preload" href="assets/fonts/InterDisplay-Black.woff" as="font" type="font/woff" crossorigin>
-<link rel="stylesheet" href="assets/site.css?v=8">
+<link rel="stylesheet" href="assets/site.css?v=9">
 <meta property="og:site_name" content="Little Turing Press">
 <meta property="og:locale" content="en_GB">
+<meta property="og:locale:alternate" content="de_DE">
 <meta property="og:title" content="The Little Turing Codebreakers & The Glitching Robot">
 <meta property="og:description" content="A screen-free coding mystery for kids 8–11. Crack the codes, open the Evidence Locker, catch the culprit.">
 <meta property="og:image" content="https://littleturingpress.com/assets/img/og-image.jpg">
@@ -94,7 +102,12 @@
       <a href="app/">Daily puzzle app</a>
       <a href="app/times.html">Times tables</a>
       <a href="#parents">Parents &amp; teachers</a>
+      <a href="#deutsch">German edition</a>
     </nav>
+    <div class="lang" role="group" aria-label="Language / Sprache">
+      <a href="./" hreflang="en" lang="en" aria-current="true" data-setlang="en">EN</a>
+      <a href="de/" hreflang="de" lang="de" data-setlang="de" data-goatcounter-click="lang-de" data-goatcounter-title="Language toggle: DE" title="Deutsch">DE</a>
+    </div>
   </div>
 </header>
 
@@ -166,6 +179,30 @@
       </ul>
       <a class="btn btn-primary" href="assets/Codebreaker-Starter-Pack.pdf" download data-goatcounter-click="starter-pack-download" data-goatcounter-title="Starter pack download">Download the starter pack (PDF, 3 pages)</a>
       <p class="app-note">Want more? Try our free <a href="app/">Codebreakers app</a>: three new puzzles every day, a cipher wheel, mini mysteries and Bit's joke of the day. No ads, no sign-up.</p>
+    </div>
+  </div>
+</section>
+
+<section class="soon" id="deutsch">
+  <div class="wrap">
+    <div class="soon-cover">
+      <span class="badge">Coming soon</span>
+      <img src="assets/img/cover-de.webp" width="930" height="1320" alt="Cover of the German edition, Die kleinen Turing-Codeknacker, Band 1: Leo, Poppy and Bit at night above a city with twin church spires." loading="lazy">
+    </div>
+    <div>
+      <p class="eyebrow">New · Neu</p>
+      <h2>The German edition is coming soon: <span lang="de">Die kleinen Turing-Codeknacker</span></h2>
+      <p class="measure">The same three mysteries, retold for German readers. The cases move to Nürnberg, Fürth and Frankfurt, and every puzzle has German answers. Perfect for German schools and families.</p>
+      <ul class="facts measure">
+        <li><b>Title</b><span lang="de">Die kleinen Turing-Codeknacker und der Roboter mit Wackelkontakt (Band 1)</span></li>
+        <li><b>Format</b>Paperback, 100 pages</li>
+        <li><b>Ages</b>8 to 11</li>
+        <li><b>Where</b>Bookshops in Germany and online</li>
+      </ul>
+      <div class="buttons">
+        <a class="btn btn-primary" href="de/" hreflang="de" lang="de" data-setlang="de" data-goatcounter-click="de-page-from-en" data-goatcounter-title="EN page: German edition button">Zur deutschen Seite</a>
+        <a class="btn btn-ghost" href="mailto:hello@littleturingpress.com?subject=German%20edition%3A%20please%20tell%20me%20when%20it%27s%20out" data-goatcounter-click="de-notify-en" data-goatcounter-title="EN page: notify me (German edition)">Tell me when it's out</a>
+      </div>
     </div>
   </div>
 </section>
@@ -261,6 +298,7 @@
       <details><summary>What computer science does it teach?</summary><p>Binary and hexadecimal, Caesar and pigpen ciphers, logic gates, IF / ELSE, loops, sorting, binary search, stacks, parity bits and more. These match the ideas in many primary computing curricula.</p></details>
       <details><summary>Can I use it in class?</summary><p>Yes. Each case takes about 60 to 90 minutes and works well for a coding club or a computing lesson. The free starter pack is ready to print. For school orders, write to <a href="mailto:hello@littleturingpress.com">hello@littleturingpress.com</a>.</p></details>
       <details><summary>What if my child gets stuck?</summary><p>Every puzzle has a hint. There is also a full answer key at the back of the book.</p></details>
+      <details><summary>Is there a German edition?</summary><p>Yes, soon. <span lang="de"><i>Die kleinen Turing-Codeknacker</i></span> has the same three mysteries, set in Nürnberg, Fürth and Frankfurt, with German puzzle answers. See the <a href="de/" hreflang="de">German page</a>, or write to <a href="mailto:hello@littleturingpress.com">hello@littleturingpress.com</a> and we will tell you when it's out.</p></details>
     </div>
   </div>
 </section>
@@ -284,7 +322,7 @@
   </div>
 </footer>
 
-<script src="assets/site.js?v=6" defer></script>
+<script src="assets/site.js?v=7" defer></script>
 <script data-goatcounter="https://littleturingpress.goatcounter.com/count" async src="//gc.zgo.at/count.js"></script>
 </body>
 </html>

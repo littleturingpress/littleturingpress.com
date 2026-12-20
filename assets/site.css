@@ -38,13 +38,22 @@ p { margin: 0 0 1em; }
 .site-head .wrap { display: flex; align-items: center; justify-content: space-between; gap: 16px; padding-top: 14px; padding-bottom: 14px; }
 .brand { font-family: "Inter Display"; font-weight: 900; font-size: 1.15rem; text-decoration: none; color: #fff; }
 .brand span { color: var(--signal); }
-.nav { display: flex; gap: 22px; font-weight: 600; font-size: 0.95rem; }
+.nav { display: flex; gap: 22px; font-weight: 600; font-size: 0.95rem; margin-left: auto; }
+
+/* language toggle: EN | DE */
+.lang { order: 2; display: flex; flex: none; border: 1.5px solid rgba(184,198,232,.45); border-radius: 999px; padding: 2px; font-weight: 700; font-size: .82rem; letter-spacing: .04em; }
+.lang a { display: grid; place-items: center; min-width: 38px; height: 30px; padding: 0 9px; border-radius: 999px; text-decoration: none; color: #dbe4f7; }
+.lang a:hover { color: var(--signal); }
+.lang a[aria-current="true"] { background: var(--signal); color: var(--ink); }
 .nav a { text-decoration: none; color: #dbe4f7; }
 .nav a:hover { color: var(--signal); }
 .menu-btn { display: none; }
 @media (max-width: 640px) {
   .site-head { position: relative; z-index: 10; }
-  .menu-btn { display: grid; align-content: center; gap: 5px; width: 44px; height: 44px; padding: 0 10px; margin-right: -10px; background: none; border: 0; cursor: pointer; }
+  .lang { margin-left: auto; }
+  .site-head .wrap { gap: 10px; }
+  .lang a { height: 34px; min-width: 42px; }
+  .menu-btn { order: 3; display: grid; align-content: center; gap: 5px; width: 44px; height: 44px; padding: 0 10px; margin-right: -10px; background: none; border: 0; cursor: pointer; }
   .menu-btn span { display: block; height: 2.5px; border-radius: 2px; background: #fff; transition: transform .2s, opacity .2s; }
   .menu-btn[aria-expanded="true"] span:nth-child(1) { transform: translateY(7.5px) rotate(45deg); }
   .menu-btn[aria-expanded="true"] span:nth-child(2) { opacity: 0; }
@@ -142,6 +151,21 @@ p { margin: 0 0 1em; }
 .app-note a { font-weight: 700; }
 .freebie ul { margin: 0 0 1.2em; padding-left: 1.2em; }
 @media (max-width: 760px) { .freebie .wrap { grid-template-columns: 1fr; } }
+
+/* German edition: coming soon */
+.soon { background: var(--night); color: #fff; padding: 72px 0; }
+.soon .wrap { display: grid; grid-template-columns: 0.75fr 1.25fr; gap: 48px; align-items: center; }
+.soon-cover { position: relative; justify-self: center; width: min(280px, 70vw); }
+.soon-cover img { transform: rotate(-2deg); border-radius: 4px 10px 10px 4px; box-shadow: 0 24px 48px rgba(0,0,0,.45), 0 0 0 1px rgba(255,255,255,.08); }
+.badge { position: absolute; top: -14px; right: -14px; z-index: 1; background: var(--tang); color: var(--ink); font-family: "Inter Display"; font-weight: 900; font-size: .95rem; letter-spacing: .06em; text-transform: uppercase; padding: 8px 14px; border-radius: 999px; transform: rotate(6deg); box-shadow: 0 6px 14px rgba(0,0,0,.35); }
+.soon .eyebrow { margin-top: 0; }
+.soon h2 { color: #fff; }
+.soon h2 span { color: var(--signal); }
+.soon p { color: #dbe4f7; }
+.soon .facts li { border-color: rgba(184,198,232,.2); color: #dbe4f7; }
+.soon .facts b { color: #fff; }
+.soon .buttons { margin-top: 18px; }
+@media (max-width: 760px) { .soon .wrap { grid-template-columns: 1fr; gap: 36px; } }
 
 /* parents */
 .two { display: grid; grid-template-columns: 1fr 1fr; gap: 48px; margin-top: 28px; }

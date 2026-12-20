@@ -1,6 +1,11 @@
 // The hero cipher wheel: a working Caesar cipher.
 (function () {
-  const LOCKED = "FUDFN WKH FDVH"; // "CRACK THE CASE", shifted forward by 3
+  const DE = (document.documentElement.lang || "").startsWith("de");
+  // "CRACK THE CASE" / "KNACK DEN FALL", shifted forward by 3
+  const LOCKED = DE ? "NQDFN GHQ IDOO" : "FUDFN WKH FDVH";
+  const MSG = DE
+    ? { solved: "Geknackt! Das ist eine Caesar-Verschlüsselung, der erste Rätsel-Trick im Buch.", start: "Bit hat diese Nachricht verschlüsselt. Kannst du sie knacken?", turn: "Dreh weiter …" }
+    : { solved: "Cracked it! That's a Caesar cipher, the first puzzle trick in the book.", start: "Bit locked this message. Can you unlock it?", turn: "Keep turning…" };
   const SOLVED_AT = 3, N = 26, STEP = 360 / N;
   const wheel = document.getElementById("wheel");
   const text = document.getElementById("cipher-text");
@@ -39,8 +44,7 @@
     wheel.setAttribute("aria-valuenow", n);
     const solved = n === SOLVED_AT;
     box.classList.toggle("solved", solved);
-    note.textContent = solved ? "Cracked it! That's a Caesar cipher, the first puzzle trick in the book."
-      : n === 0 ? "Bit locked this message. Can you unlock it?" : "Keep turning…";
+    note.textContent = solved ? MSG.solved : n === 0 ? MSG.start : MSG.turn;
     if (!dragging) { // spin the short way round to the new letter
       let target = n * STEP;
       while (target - angle > 180) target -= 360;
@@ -82,3 +86,8 @@
   document.addEventListener("keydown", e => { if (e.key === "Escape") set(false); });
   document.addEventListener("click", e => { if (!e.target.closest(".site-head")) set(false); });
 })();
+
+// Language toggle (EN | DE): remember the choice, so the home page stops auto-switching.
+document.querySelectorAll("[data-setlang]").forEach(a => a.addEventListener("click", () => {
+  try { localStorage.setItem("ltp-lang", a.dataset.setlang); } catch (e) { /* private mode */ }
+}));
