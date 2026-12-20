@@ -32,8 +32,8 @@ button:focus-visible{outline:3px solid var(--sun);outline-offset:2px}
 header{background:var(--band);color:#fff;padding:10px 16px}
 header .in{max-width:880px;margin:auto;display:flex;align-items:center;gap:14px}
 header h1{font-size:30px;color:var(--sun)}
-@media(max-width:380px){header h1{font-size:16px!important}header .logo{width:28px!important;height:28px!important}.stats{gap:6px!important;padding-left:4px!important}}
-@media(max-width:520px){header p{display:none}header h1{font-size:24px}header .logo{width:34px;height:34px}header .in{gap:8px}.stats{gap:8px;font-size:15px}.stats button,header .home{padding:6px 8px;min-height:40px}header .lbl{display:none}header h1{font-size:19px;white-space:nowrap}.stats{margin-left:auto;padding-left:6px}}
+@media(max-width:380px){header h1{font-size:18px!important}header .logo{width:28px!important;height:28px!important}.stats{gap:6px!important;padding-left:4px!important}}
+@media(max-width:520px){header p{display:none}header h1{font-size:24px}header .logo{width:34px;height:34px}header .in{gap:8px}.brand{gap:8px}.stats{gap:8px;font-size:15px}.stats button,header .home{padding:6px 8px;min-height:40px}header .lbl{display:none}header h1{font-size:19px;white-space:nowrap}.stats{margin-left:auto;padding-left:6px}}
 header p{margin:0;opacity:.85;font-size:15px}
 header{position:relative;z-index:20}
 .menu-btn{display:grid;align-content:center;gap:5px;width:44px;height:44px;min-height:44px;padding:0 10px;background:none;border:0;border-radius:10px}
@@ -48,8 +48,10 @@ header{position:relative;z-index:20}
 .site-menu a.out{color:#b8c6e8;font-weight:400;font-size:16px}
 .site-menu a.out:first-of-type{margin-top:8px;border-top:1px solid rgba(184,198,232,.3)}
 .site-menu a:last-child{border-bottom:0}
-.back{display:inline-flex;align-items:center;gap:6px;margin:0 0 14px;color:inherit;font-weight:700;text-decoration:none;opacity:.8}
-.back:hover{opacity:1;text-decoration:underline}
+.brand{display:flex;align-items:center;gap:14px;color:inherit;text-decoration:none;min-width:0}
+.brand:focus-visible{outline:3px solid var(--sun);outline-offset:3px;border-radius:8px}
+.site-menu a[aria-current]{color:var(--sun)}
+.site-menu a.small{font-size:14px;padding:8px 0}
 
 header .home{background:transparent;color:#fff;border-color:#ffffff55;display:inline-flex;align-items:center;gap:6px}
 .stats{margin-left:auto;display:flex;align-items:center;gap:14px;color:#fff;font-weight:700}
@@ -60,21 +62,24 @@ main{overflow-y:auto;overscroll-behavior:contain;scrollbar-width:thin}
 .note{font-size:13px;opacity:.7;margin-top:24px}
 </style>
 <header><div class="in">
-  <svg class="logo" width="46" height="46" viewBox="0 0 46 46" aria-hidden="true"><rect x="3" y="3" width="40" height="40" rx="10" fill="#ffd166"/><text x="23" y="32" text-anchor="middle" font-family="Baloo 2,sans-serif" font-weight="800" font-size="24" fill="#13294b">?!</text></svg>
-  <div><h1>Knobeln mit Bit</h1><p>Mathe-Knobeltraining · Klasse 3/4 · Testversion</p></div>
+  <a class="brand" href="./" aria-label="Knobeln mit Bit – zum Start"><svg class="logo" width="46" height="46" viewBox="0 0 46 46" aria-hidden="true"><rect x="3" y="3" width="40" height="40" rx="10" fill="#ffd166"/><text x="23" y="32" text-anchor="middle" font-family="Baloo 2,sans-serif" font-weight="800" font-size="24" fill="#13294b">?!</text></svg>
+  <div><h1>Knobeln mit Bit</h1><p>Mathe-Knobeltraining · Klasse 3/4 · Testversion</p></div></a>
   <div class="stats" id="stats"></div>
-  <button class="home" id="homeBtn" hidden aria-label="Zur Übersicht"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12l-2 0l9 -9l9 9l-2 0"/><path d="M5 12v7a2 2 0 0 0 2 2h10a2 2 0 0 0 2 -2v-7"/><path d="M9 21v-6a2 2 0 0 1 2 -2h2a2 2 0 0 1 2 2v6"/></svg><span class="lbl"> Übersicht</span></button>
   <button class="menu-btn" id="menuBtn" type="button" aria-expanded="false" aria-controls="site-menu" aria-label="Menü"><span></span><span></span><span></span></button>
 </div>
 <nav class="site-menu" id="site-menu" aria-label="Menü">
   <button type="button" id="sndMenu" class="snd"></button>
+  <a href="../#/today">Rätsel des Tages</a>
+  <a href="../#/lab">Code-Labor</a>
   <a href="../times.html">Einmaleins mit Bit</a>
-  <a href="../">Codebreakers-Rätsel <span lang="en">(Englisch)</span></a>
-  <a class="out" href="/de/">Startseite Little Turing Press</a>
-  <a class="out" href="/de/#buch">Das Buch</a>
+  <a href="./" aria-current="page">Knobeln mit Bit</a>
+  <a href="../#/learn">Lernen</a>
+  <a href="../#/mysteries">Mini-Krimis</a>
+  <a href="../#/books">Bücher</a>
+  <a class="out" href="/de/">Little Turing Press Website</a>
   <a class="out" href="/de/#eltern">Eltern &amp; Lehrkräfte</a>
-  <a class="out" href="/impressum.html">Impressum</a>
-  <a class="out" href="/datenschutz.html">Datenschutz</a>
+  <a class="out small" href="/impressum.html">Impressum</a>
+  <a class="out small" href="/datenschutz.html">Datenschutz</a>
 </nav>
 </header>
 
@@ -174,7 +179,7 @@ main{overflow-y:auto;overscroll-behavior:contain;scrollbar-width:thin}
 <script src="js/questions.js?v=1"></script>
 <script src="js/questions-2.js?v=1"></script>
 <script src="js/generators.js?v=1"></script>
-<script src="js/app.js?v=2"></script>
+<script src="js/app.js?v=3"></script>
 <script data-goatcounter="https://littleturingpress.goatcounter.com/count" async src="//gc.zgo.at/count.js"></script>
 </body>
 </html>

@@ -1,5 +1,5 @@
 {
-  const view = document.getElementById("view"), homeBtn = document.getElementById("homeBtn");
+  const view = document.getElementById("view"), homeBtn = { hidden: true }; // the logo link in the header now leads to the start
   const bar = document.getElementById("bar"), scroller = document.getElementById("scroller");
   const toTop = () => scroller.scrollTo(0, 0);
   function setBar(html, label) { bar.innerHTML = html; bar.setAttribute("aria-label", label || ""); bar.hidden = !html; }
@@ -149,7 +149,6 @@
       return `<div class="bar"><span>${ic(TOPIC_ICON[t])} ${t}${badge}</span><div class="t"><div class="f" style="width:${pct}%"></div><div class="h" style="width:${hp}%"></div></div><span>${s.seen ? pct + " %" : "–"}</span></div>`;
     }).join("");
     view.innerHTML = `
-      <a class="back" href="/de/">${ic("arrow-left")} Zur Startseite von Little Turing Press</a>
       <div class="hero">
         <div class="card big"><h2>Üben</h2><p>Eine Aufgabe nach der anderen. Ohne Zeitdruck. Du darfst so oft probieren, bis es stimmt.</p>
           <div class="chips" id="topics"><button class="chip" aria-pressed="true" data-t="">${ic("puzzle")} Alle Themen</button>${TOPICS.map((t) => `<button class="chip" aria-pressed="false" data-t="${t}">${ic(TOPIC_ICON[t])} ${t}</button>`).join("")}</div>
@@ -326,7 +325,6 @@
     document.addEventListener("keydown", (e) => { if (e.key === "Escape") set(false); });
     document.getElementById("sndMenu").onclick = () => { soundOn = !soundOn; setN("knobel-sound", soundOn); updateStats(); if (soundOn) beep("ok"); };
   }
-  homeBtn.onclick = home;
   updateStats();
   home();
 }
