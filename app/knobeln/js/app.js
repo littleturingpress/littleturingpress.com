@@ -87,9 +87,8 @@
   const BADGE_AT = 10; // problems solved first try without a hint, per topic
   function updateStats() {
     document.getElementById("stats").innerHTML =
-      `<span title="Richtig hintereinander">${ic("flame")} ${streak}</span><span title="Gesammelte Sterne">${ic("star")} ${stars}</span>
-       <button id="snd" aria-label="${soundOn ? "Ton aus" : "Ton an"}">${ic(soundOn ? "volume" : "volume-off")}</button>`;
-    document.getElementById("snd").onclick = () => { soundOn = !soundOn; setN("knobel-sound", soundOn); updateStats(); };
+      `<span title="Richtig hintereinander">${ic("flame")} ${streak}</span><span title="Gesammelte Sterne">${ic("star")} ${stars}</span>`;
+    document.getElementById("sndMenu").innerHTML = `${ic(soundOn ? "volume" : "volume-off")} Ton: ${soundOn ? "an" : "aus"}`;
   }
   let actx = null;
   function beep(kind) {
@@ -141,7 +140,7 @@
 
   // ---- home ----
   function home() {
-    stopTimer(); keyHandler = null; homeBtn.hidden = true; setBar(""); toTop();
+    stopTimer(); keyHandler = null; window.onbeforeunload = null; homeBtn.hidden = true; setBar(""); toTop();
     const p = load();
     const bars = TOPICS.map((t) => {
       const s = Object.assign({ seen: 0, right: 0, hinted: 0 }, p[t]);
@@ -150,6 +149,7 @@
       return `<div class="bar"><span>${ic(TOPIC_ICON[t])} ${t}${badge}</span><div class="t"><div class="f" style="width:${pct}%"></div><div class="h" style="width:${hp}%"></div></div><span>${s.seen ? pct + " %" : "–"}</span></div>`;
     }).join("");
     view.innerHTML = `
+      <a class="back" href="/de/">${ic("arrow-left")} Zur Startseite von Little Turing Press</a>
       <div class="hero">
         <div class="card big"><h2>Üben</h2><p>Eine Aufgabe nach der anderen. Ohne Zeitdruck. Du darfst so oft probieren, bis es stimmt.</p>
           <div class="chips" id="topics"><button class="chip" aria-pressed="true" data-t="">${ic("puzzle")} Alle Themen</button>${TOPICS.map((t) => `<button class="chip" aria-pressed="false" data-t="${t}">${ic(TOPIC_ICON[t])} ${t}</button>`).join("")}</div>
@@ -248,6 +248,7 @@
     homeBtn.hidden = false;
     const qs = buildExam(), answers = Array(qs.length).fill(null);
     const endAt = Date.now() + 75 * 60 * 1000;
+    window.onbeforeunload = (e) => { e.preventDefault(); e.returnValue = ""; }; // the browser asks before leaving a running exam
     let cur = 0, confirmEnd = false, over = false;
     function render() {
       const q = qs[cur], left = answers.filter((a) => a === null).length;
@@ -279,7 +280,7 @@
       if (!left) finish();
     }
     function finish() {
-      if (over) return; over = true; stopTimer(); keyHandler = null;
+      if (over) return; over = true; stopTimer(); keyHandler = null; window.onbeforeunload = null;
       let score = 24;
       const rows = qs.map((q, i) => {
         const a = answers[i], right = a === q.answer;
@@ -316,6 +317,15 @@
     render();
   }
 
+  { // site menu: open/close like on the times tables page
+    const btn = document.getElementById("menuBtn"), nav = document.getElementById("site-menu");
+    const set = (open) => { nav.classList.toggle("open", open); btn.setAttribute("aria-expanded", open); };
+    btn.onclick = () => set(btn.getAttribute("aria-expanded") !== "true");
+    nav.addEventListener("click", (e) => { if (e.target.closest("a")) set(false); });
+    document.addEventListener("click", (e) => { if (!e.target.closest("header")) set(false); });
+    document.addEventListener("keydown", (e) => { if (e.key === "Escape") set(false); });
+    document.getElementById("sndMenu").onclick = () => { soundOn = !soundOn; setN("knobel-sound", soundOn); updateStats(); if (soundOn) beep("ok"); };
+  }
   homeBtn.onclick = home;
   updateStats();
   home();
