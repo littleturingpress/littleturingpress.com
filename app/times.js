@@ -784,7 +784,6 @@
     for (let a = 1; a <= 12; a++) { grid += `<div class="h">${a}</div>`; for (let b = 1; b <= 12; b++) { const l = lvl(a, b); grid += `<div class="${l ? "s" + l : ""}" title="${a} × ${b} = ${a * b}"></div>`; } }
     const seg = (id, items, cur) => `<div class="seg sm" id="${id}">${items.map(([v, l]) => `<button data-v="${v}" aria-pressed="${String(v) === String(cur)}">${esc(l)}</button>`).join("")}</div>`;
     P.innerHTML = `
-      <div class="setrow" style="margin-top:0"><span>🌐 ${esc(t("langS"))}</span>${seg("pLang", [["de", "🇩🇪 Deutsch"], ["en", "🇬🇧 English"]], L)}</div>
       <div class="pgroup"><h3>${esc(t("progressH"))}</h3>
         <p class="small">${esc(t("rankNow", t("ranks")[rankIdx()]))} · ${esc(t("vaultsOpen", S.vaults.length))} · ${esc(t("weekPill", weekCount()))}</p>
         <span class="lbl">${esc(t("ranksH"))}</span><ul class="ranklist">${t("ranks").map((x, i) => `<li class="${i <= rankIdx() ? "got" : ""}"><b>${esc(x)}</b> · ${esc(t("rankRules")[i])}</li>`).join("")}</ul>
@@ -808,7 +807,6 @@
         <button class="link" id="bReset">${esc(t("reset"))}</button>
         <p class="note">${esc(t("privacyNote"))}</p></div>`;
     const segOn = (id, fn) => { $(id).onclick = e => { const b = e.target.closest("button"); if (b) { fn(b.dataset.v); save(); renderAll(); } }; };
-    segOn("pLang", v => { chooseLang(v); setTimeout(() => { setLang(); openSettings(); }, 0); });
     segOn("pLimit", v => { S.set.limit = +v; if (G && G.kind === "recharge" && !blocked()) G = null; });
     segOn("pSpeed", v => { S.set.speed = v === "1"; });
     segOn("pStart", v => { S.set.start = +v; });
